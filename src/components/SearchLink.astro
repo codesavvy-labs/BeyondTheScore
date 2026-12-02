@@ -1,0 +1,14 @@
+---
+import { Search } from '@lucide/astro';
+import { sitePath } from '../lib/routes';
+
+interface Props {
+  current?: boolean;
+}
+
+const { current } = Astro.props;
+---
+
+<a class="search-link" href={sitePath('search')} aria-label="Search" aria-current={current ? 'page' : undefined}>
+  <Search size={24} aria-hidden="true" />
+</a>

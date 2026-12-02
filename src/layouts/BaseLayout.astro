@@ -1,0 +1,45 @@
+---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '../styles/site.css';
+import Masthead from '../components/Masthead.astro';
+import PrimaryNavigation from '../components/PrimaryNavigation.astro';
+import SecondaryNavigation from '../components/SecondaryNavigation.astro';
+import Footer from '../components/Footer.astro';
+import { sitePath, type Category, type Sport } from '../lib/routes';
+
+interface Props {
+  title: string;
+  sport?: Sport;
+  category?: Category;
+  home?: boolean;
+  search?: boolean;
+}
+
+const { title, sport, category, home, search } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="All the sports you love. Just the information you want." />
+    <link rel="icon" href={`${sitePath()}favicon.svg`} type="image/svg+xml" />
+    <title>{home ? title : `${title} | Beyond The Score`}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class:list={{ 'home-header': home }}>
+      <Masthead />
+      {!home && <PrimaryNavigation sport={sport} search={search} />}
+      {home ? <slot name="announcement" /> : <SecondaryNavigation sport={sport} category={category} />}
+    </header>
+    <main class="container page" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer showSearch={home} />
+  </body>
+</html>

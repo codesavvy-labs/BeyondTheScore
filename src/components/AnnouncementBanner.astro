@@ -1,0 +1,148 @@
+---
+import type { Announcement } from '../config/announcement';
+
+interface Props {
+  announcement: Announcement;
+}
+
+const { announcement } = Astro.props;
+const { enabled, label, text, href, publishAt, expireAt } = announcement;
+const scheduled = Boolean(publishAt || expireAt);
+---
+
+{enabled && (
+  <announcement-banner data-publish-at={publishAt} data-expire-at={expireAt} hidden={scheduled}>
+    <aside class="container announcement" aria-label="Announcement">
+      <strong>{label}</strong>
+      <div class="announcement-track">
+        <a href={href}>{text}</a>
+      </div>
+      <button type="button" aria-pressed="false" hidden>Pause scrolling</button>
+    </aside>
+  </announcement-banner>
+)}
+
+<script>
+  class AnnouncementBanner extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const start = this.dataset.publishAt === undefined ? -Infinity : Date.parse(this.dataset.publishAt);
+      const end = this.dataset.expireAt === undefined ? Infinity : Date.parse(this.dataset.expireAt);
+
+      const updateVisibility = () => {
+        const now = Date.now();
+        this.hidden = !(start <= now && now < end);
+        const next = now < start ? start : end;
+        if (Number.isFinite(next) && next > now && start < end) {
+          window.setTimeout(updateVisibility, Math.min(next - now, 2_147_483_647));
+        }
+      };
+
+      updateVisibility();
+      button.hidden = false;
+      this.classList.add('enhanced');
+      button.addEventListener('click', () => {
+        const paused = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(paused));
+        this.classList.toggle('paused', paused);
+      });
+    }
+  }
+
+  customElements.define('announcement-banner', AnnouncementBanner);
+</script>
+
+<style>
+  announcement-banner {
+    display: block;
+    background: var(--color-primary);
+    color: var(--color-background);
+  }
+
+  .announcement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space);
+    min-height: 52px;
+    padding-block: var(--space);
+  }
+
+  strong, a {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  strong {
+    justify-self: start;
+    padding: 2px var(--space);
+    background: var(--color-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .announcement-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  a, button {
+    color: inherit;
+    min-height: var(--target);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    padding-inline: var(--space);
+    cursor: pointer;
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--color-background);
+    color: var(--color-primary);
+  }
+
+  @media (min-width: 768px) {
+    .announcement {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      min-height: 60px;
+    }
+    strong, a { font-size: 1.625rem; }
+    .announcement-track { grid-area: 1 / 2; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .enhanced:not(.paused) .announcement-track:not(:focus-within) {
+      overflow: hidden;
+      container-type: inline-size;
+    }
+
+    .enhanced:not(.paused) .announcement-track:not(:focus-within) a {
+      width: max-content;
+      max-width: none;
+      animation: announcement-scroll 36s linear infinite;
+    }
+
+    .announcement-track:hover a { animation-play-state: paused; }
+
+    @keyframes announcement-scroll {
+      0%, 15% { transform: translateX(0); }
+      55% { transform: translateX(100cqw); }
+      55.01% { transform: translateX(-100%); }
+      100% { transform: translateX(0); }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button { display: none; }
+  }
+</style>

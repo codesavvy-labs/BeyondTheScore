@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedArticle from '../components/FeaturedArticle.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import AnnouncementBanner from '../components/AnnouncementBanner.astro';
+import { homepageAnnouncement } from '../config/announcement';
+import { categories, categoryPath, sitePath, sports } from '../lib/routes';
+
+const [featured, ...latest] = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Beyond The Score" home>
+  <AnnouncementBanner slot="announcement" announcement={homepageAnnouncement} />
+  <FeaturedArticle article={featured} />
+  <nav class="league-navigation" aria-label="Leagues">
+    <ul class="league-grid">
+      {sports.map(({ slug, name }) => (
+        <li>
+          <h2 id={`league-${slug}`}><a class="league-link" href={sitePath(slug)}>{name}</a></h2>
+          <ul class="league-categories" aria-labelledby={`league-${slug}`}>
+            {categories.map((category) => (
+              <li><a href={categoryPath(category.slug, slug)}>{category.name}</a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <section class="home-section" aria-labelledby="latest-title">
+    <h2 class="section-title" id="latest-title">Latest Articles</h2>
+    <ul class="card-grid">
+      {latest.map((article) => <ArticleCard article={article} />)}
+    </ul>
+  </section>
+</BaseLayout>

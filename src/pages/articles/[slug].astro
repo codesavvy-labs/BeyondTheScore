@@ -1,0 +1,23 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { artwork } from '../../lib/routes';
+
+export async function getStaticPaths() {
+  return (await getCollection('articles')).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props as { article: CollectionEntry<'articles'> };
+const { title, summary, image, alt, sport } = article.data;
+const { Content } = await render(article);
+---
+
+<BaseLayout {title} {sport} category="articles">
+  <article class="reading">
+    <p class="demo">Demonstration content</p>
+    <h1>{title}</h1>
+    <p>{summary}</p>
+    <img class="article-hero" src={artwork(image)} alt={alt} />
+    <div class="article-body"><Content /></div>
+  </article>
+</BaseLayout>

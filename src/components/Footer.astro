@@ -1,0 +1,21 @@
+---
+import SearchLink from './SearchLink.astro';
+import { footerLinks, sitePath } from '../lib/routes';
+interface Props {
+  showSearch?: boolean;
+}
+
+const { showSearch } = Astro.props;
+---
+
+<footer>
+  <div class="container">
+    <strong>Beyond The Score</strong>
+    <nav aria-label="Footer">
+      <ul>
+        {footerLinks.map(({ slug, name }) => <li><a href={sitePath(slug)} aria-current={Astro.url.pathname === sitePath(slug) ? 'page' : undefined}>{name}</a></li>)}
+        {showSearch && <li><SearchLink /></li>}
+      </ul>
+    </nav>
+  </div>
+</footer>

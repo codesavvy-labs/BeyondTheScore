@@ -1,0 +1,51 @@
+---
+import { ChartNoAxesColumnIncreasing, ClipboardList, Trophy, CalendarDays, Newspaper, Menu } from '@lucide/astro';
+import { categories, categoryPath, type Category, type Sport } from '../lib/routes';
+
+interface Props {
+  sport?: Sport;
+  category?: Category;
+}
+
+const { sport, category } = Astro.props;
+const icons = [ClipboardList, ChartNoAxesColumnIncreasing, Trophy, CalendarDays, Newspaper];
+---
+
+<nav class="secondary" aria-label="Content categories">
+  <div class="container">
+    <button class="category-toggle" type="button" aria-controls="category-links" aria-expanded="true" hidden>
+      <Menu size={20} aria-hidden="true" /> Content categories
+    </button>
+    <ul id="category-links">
+      {categories.map(({ slug, name }, index) => {
+        const Icon = icons[index];
+        return (
+          <li>
+            <a href={categoryPath(slug, sport)} aria-current={category === slug ? 'page' : undefined}>
+              <Icon size={21} aria-hidden="true" /> {name}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.category-toggle');
+  const links = document.querySelector<HTMLUListElement>('#category-links');
+  if (toggle && links) {
+    const setExpanded = (expanded: boolean) => {
+      toggle.setAttribute('aria-expanded', String(expanded));
+    };
+    setExpanded(false);
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') === 'false'));
+    links.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && getComputedStyle(toggle).display !== 'none') {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

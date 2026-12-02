@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { artwork, sitePath } from '../lib/routes';
+
+const { article } = Astro.props as { article: CollectionEntry<'articles'> };
+const { title, summary, image, alt } = article.data;
+---
+
+<section class="featured" aria-labelledby="featured-title">
+  <img src={artwork(image)} alt={alt} width="676" height="325" />
+  <div class="featured-copy">
+    <p class="featured-label">Featured story</p>
+    <h1 id="featured-title">{title}</h1>
+    <p>{summary}</p>
+    <p class="demo">Demonstration content</p>
+    <a class="read-link" href={sitePath('articles', article.id)}>Read article</a>
+  </div>
+</section>

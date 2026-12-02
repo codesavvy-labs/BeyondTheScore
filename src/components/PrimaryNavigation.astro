@@ -1,0 +1,21 @@
+---
+import SearchLink from './SearchLink.astro';
+import { sitePath, sports, type Sport } from '../lib/routes';
+
+interface Props {
+  sport?: Sport;
+  search?: boolean;
+}
+
+const { sport, search } = Astro.props;
+---
+
+<nav class="primary" aria-label="Primary">
+  <ul class="container">
+    <li><a href={sitePath()}>Home</a></li>
+    {sports.map(({ slug, name }) => (
+      <li><a href={sitePath(slug)} aria-current={sport === slug ? 'true' : undefined}>{name}</a></li>
+    ))}
+    <li><SearchLink current={search} /></li>
+  </ul>
+</nav>

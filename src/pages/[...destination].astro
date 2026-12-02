@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categories, footerLinks, sports, categoryPath, type Sport, type Category } from '../lib/routes';
+
+interface Props {
+  title: string;
+  sport?: Sport;
+  category?: Category;
+  search?: boolean;
+}
+
+export function getStaticPaths() {
+  const destinations: { params: { destination: string }; props: Props }[] = [
+    { params: { destination: 'search' }, props: { title: 'Search', search: true } },
+    ...footerLinks.map(({ slug, name }) => ({ params: { destination: slug }, props: { title: name } })),
+    ...categories.map(({ slug, name }) => ({ params: { destination: slug }, props: { title: name, category: slug } })),
+  ];
+
+  for (const { slug: sport, name } of sports) {
+    destinations.push({ params: { destination: sport }, props: { title: name, sport } });
+    for (const { slug: category, name: label } of categories) {
+      destinations.push({
+        params: { destination: `${sport}/${category}` },
+        props: { title: `${name} ${label}`, sport, category },
+      });
+    }
+  }
+  return destinations;
+}
+
+const { title, sport, category, search } = Astro.props;
+---
+
+<BaseLayout {title} {sport} {category} {search}>
+  <div class="reading">
+    <h1>{title}</h1>
+    <p>This page is in development. {search ? 'Search will be available in a later phase.' : 'This destination is available for navigation review.'}</p>
+    {sport && !category && (
+      <ul class="destination-links">
+        {categories.map(({ slug, name }) => <li><a href={categoryPath(slug, sport)}>{name}</a></li>)}
+      </ul>
+    )}
+  </div>
+</BaseLayout>
