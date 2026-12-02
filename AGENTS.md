@@ -54,4 +54,5 @@ At the completion of each assignment, report:
 - Requirements implemented.
 - Files created or modified.
 - Tests executed and their results.
-- Outstanding issues.- Assumptions and decisions made.
+- Outstanding issues.
+- Assumptions and decisions made.
