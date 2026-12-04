@@ -1,7 +1,7 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { artwork } from '../../lib/routes';
+import { artwork, sports } from '../../lib/routes';
 
 export async function getStaticPaths() {
   return (await getCollection('articles')).map((article) => ({ params: { slug: article.id }, props: { article } }));
@@ -9,15 +9,40 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props as { article: CollectionEntry<'articles'> };
 const { title, summary, image, alt, sport } = article.data;
+const editorial = article.data.author ? article.data : undefined;
+const author = editorial && (await getEntry(editorial.author)).data;
 const { Content } = await render(article);
+const league = sports.find(({ slug }) => slug === sport)?.name;
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <BaseLayout {title} {sport} category="articles">
   <article class="reading">
-    <p class="demo">Demonstration content</p>
+    {editorial
+      ? <p class="article-sport">{league} / {editorial.category}</p>
+      : <p class="demo">Demonstration content</p>}
     <h1>{title}</h1>
     <p>{summary}</p>
-    <img class="article-hero" src={artwork(image)} alt={alt} />
+    {editorial && author && (
+      <>
+        <div class="article-author">
+          <img src={author.logo.src} alt={author.alt} width={author.logo.width} height={author.logo.height} />
+          <p>By <a href={author.url}>{author.byline}</a><br />
+            <a href={author.url}>{author.publication}</a></p>
+        </div>
+        <p>
+          Published <time datetime={editorial.published}>{dateFormat.format(new Date(editorial.published))}</time>
+          {editorial.updated && (
+            <> · Updated <time datetime={editorial.updated}>{monthFormat.format(new Date(editorial.updated))}</time></>
+          )}
+        </p>
+      </>
+    )}
+    {typeof image === 'string'
+      ? <img class="article-hero" src={artwork(image)} alt={alt} />
+      : <img class="article-hero editorial-image" src={image.src} alt={alt} width={image.width} height={image.height} />}
     <div class="article-body"><Content /></div>
+    {editorial && author && <p><a href={editorial.source}>Read the original article on {author.publication}</a></p>}
   </article>
 </BaseLayout>

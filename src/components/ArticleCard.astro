@@ -2,18 +2,25 @@
 import type { CollectionEntry } from 'astro:content';
 import { artwork, sitePath } from '../lib/routes';
 
-const { article } = Astro.props as { article: CollectionEntry<'articles'> };
-const { title, summary, image, alt, sport } = article.data;
+interface Props {
+  article: CollectionEntry<'articles'>;
+  heading?: 'h2' | 'h3';
+}
+
+const { article, heading: Heading = 'h3' } = Astro.props;
+const { title, summary, image, alt, sport, author } = article.data;
 ---
 
 <li>
   <article class="article-card">
-    <img src={artwork(image)} alt={alt} />
+    {typeof image === 'string'
+      ? <img src={artwork(image)} alt={alt} />
+      : <img class="editorial-image" src={image.src} alt={alt} width={image.width} height={image.height} />}
     <div>
       <p class="article-sport">{sport?.toUpperCase()}</p>
-      <h3><a href={sitePath('articles', article.id)}>{title}</a></h3>
+      <Heading><a href={sitePath('articles', article.id)}>{title}</a></Heading>
       <p>{summary}</p>
-      <p class="demo">Demonstration content</p>
+      {!author && <p class="demo">Demonstration content</p>}
     </div>
   </article>
 </li>

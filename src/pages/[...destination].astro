@@ -19,7 +19,7 @@ export function getStaticPaths() {
   for (const { slug: sport, name } of sports) {
     destinations.push({ params: { destination: sport }, props: { title: name, sport } });
     for (const { slug: category, name: label } of categories) {
-      if (sport === 'nfl' && category === 'statistics') continue;
+      if (sport === 'nfl' && (category === 'statistics' || category === 'articles')) continue;
       destinations.push({
         params: { destination: `${sport}/${category}` },
         props: { title: `${name} ${label}`, sport, category },

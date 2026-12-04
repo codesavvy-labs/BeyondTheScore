@@ -1,0 +1,103 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const title = 'Infrastructure First: Why Smart Teams Build the Line Before Drafting a Franchise Quarterback';
+const subtitle = 'Most teams draft quarterbacks. Smart teams build lines.';
+const articlePath = 'articles/infrastructure-first/';
+const authorUrl = 'https://infrastructurefirstgm.substack.com';
+const bannerAlt = 'Illustration of an offensive line protecting its quarterback';
+
+async function sha256(value: string | Uint8Array) {
+  const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+test('editorial article preserves supplied copy, metadata and artwork', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  await page.goto(base + articlePath);
+  const article = page.getByRole('article');
+  await expect(article.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(article.locator('h1 + p')).toHaveText(subtitle);
+  await expect(article.getByText('NFL / Analysis & Opinion')).toBeVisible();
+  await expect(article.getByRole('link', { name: 'InfrastructureFirstGM', exact: true })).toHaveAttribute('href', authorUrl);
+  await expect(article.getByRole('link', { name: 'InfrastructureFirst', exact: true })).toHaveAttribute('href', authorUrl);
+  await expect(article.getByRole('link', { name: 'Read the original article on InfrastructureFirst' })).toHaveAttribute(
+    'href', authorUrl + '/p/infrastructure-first-why-smart-teams',
+  );
+  await expect(article.locator('time[datetime="2026-04-19"]')).toHaveText('April 19, 2026');
+  await expect(article.locator('time[datetime="2026-09"]')).toHaveText('September 2026');
+
+  const body = article.locator('.article-body');
+  await expect(body.locator('h2 > strong')).toHaveCount(7);
+  await expect(body.locator('p').last()).toHaveText(subtitle);
+  const blocks = await body.locator(':scope > *').evaluateAll((elements) =>
+    elements.map((element) => [element.tagName, element.textContent]),
+  );
+  // Digest of the ordered block types and exact text from the owner-supplied Markdown.
+  expect(await sha256(JSON.stringify(blocks))).toBe('a966a671f52d0e1a5617cd151e62f700e7aee584de618d6d924c22b65edf9792');
+
+  for (const [alt, width, height, digest] of [
+    [bannerAlt, 1456, 607, 'e45e743d29f3b5d3a46ae5255de8972fbca9ab27ce6232071e1844bc222f7d9a'],
+    ['InfrastructureFirst publication logo', 512, 512, '1636f7bbaf9015061570f5df7e3118f9c8b9e3c204ae3b264d4a12c54bafdc8f'],
+  ] as const) {
+    const image = article.getByRole('img', { name: alt });
+    await expect(image).toBeVisible();
+    const src = await image.getAttribute('src');
+    expect(src).toMatch(new RegExp('^' + base));
+    const asset = await page.request.get(src!);
+    expect(asset.ok()).toBeTruthy();
+    expect(await sha256(await asset.body())).toBe(digest);
+    await expect(image).toHaveJSProperty('naturalWidth', width);
+    await expect(image).toHaveJSProperty('naturalHeight', height);
+    const box = (await image.boundingBox())!;
+    expect(Math.abs(box.height - box.width * height / width)).toBeLessThan(1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+  expect((await article.boundingBox())!.width).toBeLessThanOrEqual(760);
+  expect((await article.getByRole('img', { name: bannerAlt }).boundingBox())!.width).toBe((await article.boundingBox())!.width);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('home and NFL Articles link to the same editorial article', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  await page.goto(base);
+  const feature = page.getByRole('region', { name: title });
+  await expect(feature.getByText(subtitle)).toBeVisible();
+  await expect(feature.getByText('By InfrastructureFirstGM')).toBeVisible();
+  await expect(feature.getByRole('img', { name: bannerAlt })).toBeVisible();
+  await expect(feature.getByRole('link', { name: 'Weekly matchup report archive' })).toHaveAttribute(
+    'href', base + 'nfl/statistics/matchups/',
+  );
+  await expect(page.getByRole('region', { name: 'Latest Articles' }).getByRole('link', { name: title })).toHaveAttribute(
+    'href', base + articlePath,
+  );
+  await feature.getByRole('link', { name: 'Read article' }).click();
+  await expect(page).toHaveURL(base + articlePath);
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL(base);
+  await page.locator('#league-nfl + ul').getByRole('link', { name: 'Articles' }).click();
+  await expect(page).toHaveURL(base + 'nfl/articles/');
+  await page.getByRole('link', { name: title, exact: true }).click();
+  await expect(page).toHaveURL(base + articlePath);
+});
+
+test('article fits 320px with forced colors and keyboard focus', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Exercises a narrow smartphone viewport');
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/' + articlePath);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBeTruthy();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const byline = page.getByRole('link', { name: 'InfrastructureFirstGM', exact: true });
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(byline).toBeFocused();
+  await expect(byline).toHaveCSS('outline-style', 'solid');
+  await expect(byline).toHaveCSS('forced-color-adjust', 'auto');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

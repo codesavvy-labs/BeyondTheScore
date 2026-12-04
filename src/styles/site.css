@@ -153,3 +153,10 @@ footer ul { display: flex; flex-wrap: wrap; column-gap: calc(var(--space) * 2); 
   .featured-copy { padding: var(--space) var(--gap) var(--space) 0; }
   .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.featured > img.editorial-image,
+.article-card img.editorial-image,
+.article-hero.editorial-image { aspect-ratio: auto; height: auto; }
+.article-card h2 { color: var(--color-primary); font: 700 1.5rem/1.2 var(--font-heading); }
+.article-author { display: flex; align-items: center; gap: calc(var(--space) * 2); }
+.article-author img { width: 64px; }

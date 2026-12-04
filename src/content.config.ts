@@ -1,17 +1,47 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
-const articles = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/articles' }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    image: z.string(),
-    alt: z.string(),
-    sport: z.enum(['nfl', 'mlb', 'nba']).optional(),
-    order: z.number(),
+const httpsUrl = z.url({ protocol: /^https$/ });
+const authors = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/authors' }),
+  schema: ({ image }) => z.object({
+    byline: z.string().min(1),
+    publication: z.string().min(1),
+    url: httpsUrl,
+    logo: image(),
+    alt: z.string().min(1),
   }),
 });
 
-export const collections = { articles };
+const articleFields = {
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  alt: z.string().min(1),
+  order: z.number(),
+};
+const sport = z.enum(['nfl', 'mlb', 'nba']);
+
+const articles = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/articles' }),
+  schema: ({ image }) => z.union([
+    z.object({
+      ...articleFields,
+      image: image(),
+      sport,
+      category: z.string().min(1),
+      author: reference('authors'),
+      published: z.iso.date(),
+      updated: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+      source: httpsUrl,
+    }).strict(),
+    z.object({
+      ...articleFields,
+      image: z.string().regex(/^[\w-]+\.(png|jpe?g|webp)$/),
+      sport: sport.optional(),
+      author: z.undefined().optional(),
+    }).strict(),
+  ]),
+});
+
+export const collections = { articles, authors };

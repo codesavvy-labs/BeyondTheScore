@@ -26,7 +26,7 @@ test('homepage shows required content and loads artwork without errors or overfl
   await expect(page).toHaveTitle('Beyond The Score');
   await expect(page.getByRole('img', { name: 'Beyond The Score' })).toBeVisible();
   await expect(page.getByText('All the sports you love. Just the information you want.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What Makes a Winning Team?' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Infrastructure First: Why Smart Teams/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Explore Your Favorite Sport' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Latest Articles' })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toBeVisible();
@@ -52,7 +52,7 @@ test('homepage shows required content and loads artwork without errors or overfl
   expect(announcement!.y).toBeCloseTo(masthead!.y + masthead!.height);
 
   expect(await page.locator('img').evaluateAll((images: HTMLImageElement[]) =>
-    images.length === 5 && images.every((image) => image.complete && image.naturalWidth > 0),
+    images.length === 7 && images.every((image) => image.complete && image.naturalWidth > 0),
   )).toBeTruthy();
   const background = await page.locator('.masthead').evaluate((element) => getComputedStyle(element).backgroundImage);
   const backgroundUrl = background.match(/url\("(.+)"\)/)?.[1];
@@ -146,6 +146,8 @@ test('navigation and article links resolve and active categories retain the leag
       await expect(page).toHaveURL(`${base}${league}/${category}/`);
       if (league === 'nfl' && category === 'statistics') {
         await expect(page.getByRole('heading', { name: 'NFL Statistics', exact: true })).toBeVisible();
+      } else if (league === 'nfl' && category === 'articles') {
+        await expect(page.getByRole('heading', { name: 'NFL Articles', exact: true })).toBeVisible();
       } else {
         await expect(page.getByText('This page is in development.', { exact: false })).toBeVisible();
       }
@@ -155,7 +157,7 @@ test('navigation and article links resolve and active categories retain the leag
   }
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL(base);
-  await page.getByRole('link', { name: 'Read article' }).click();
+  await page.getByRole('link', { name: 'What Makes a Winning Team?' }).click();
   await expect(page.getByText('Demonstration content', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Search' }).click();
   await expect(page.getByText('Search will be available in a later phase.', { exact: false })).toBeVisible();
@@ -226,13 +228,13 @@ test('each homepage league heading has five links to its own categories', async 
   }
 });
 
-test('demo announcement scrolls, can be paused and opens its article', async ({ page }, info) => {
+test('article announcement scrolls, can be paused and opens its article', async ({ page }, info) => {
   const base = homePath(info.project.name);
   await page.goto(base);
   const banner = page.getByRole('complementary', { name: 'Announcement' });
   const link = banner.getByRole('link');
   const pause = banner.getByRole('button', { name: 'Pause scrolling' });
-  const label = banner.getByText('Demo announcement');
+  const label = banner.getByText('NFL analysis');
   const isSmartphone = page.viewportSize()!.width < 768;
   await expect(label).toBeVisible();
   for (const text of [label, link]) {
@@ -253,7 +255,7 @@ test('demo announcement scrolls, can be paused and opens its article', async ({ 
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS('animation-name', 'none');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(base + 'articles/what-makes-a-winning-team/');
+  await expect(page).toHaveURL(base + 'articles/infrastructure-first/');
 });
 
 test('reduced motion shows the announcement as a static link', async ({ page }, info) => {

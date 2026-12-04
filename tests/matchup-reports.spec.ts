@@ -147,3 +147,16 @@ test.describe('report without JavaScript', () => {
     await expect(page.getByRole('table')).toHaveCount(56);
   });
 });
+
+test('Week 13 uses the forced-colors palette while keeping ranks readable', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(base + reportUrl(13));
+  const report = page.locator('.matchup-report');
+  const strongRank = report.locator('.matchup:visible td.strong').first();
+  await expect(strongRank).toHaveCSS('forced-color-adjust', 'auto');
+  await expect(strongRank).not.toHaveCSS('background-color', 'rgb(222, 244, 231)');
+  await expect(strongRank.locator('small')).toHaveText(/\d+/);
+  await expect(report.locator('.legend').getByText('1–8', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Matchup', { exact: true })).toBeVisible();
+});

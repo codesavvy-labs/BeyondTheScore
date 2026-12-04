@@ -11,7 +11,7 @@ export interface Announcement {
 
 export const homepageAnnouncement: Announcement = {
   enabled: true,
-  label: 'Demo announcement',
-  text: 'Read our demonstration article, What Makes a Winning Team?',
-  href: sitePath('articles', 'what-makes-a-winning-team'),
+  label: 'NFL analysis',
+  text: 'Infrastructure First: Why Smart Teams Build the Line Before Drafting a Franchise Quarterback',
+  href: sitePath('articles', 'infrastructure-first'),
 };

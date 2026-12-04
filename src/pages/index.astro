@@ -9,13 +9,15 @@ import AnnouncementBanner from '../components/AnnouncementBanner.astro';
 import { homepageAnnouncement } from '../config/announcement';
 import { categories, categoryPath, sitePath, sports } from '../lib/routes';
 
-const [featured, ...latest] = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const latest = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const [featured] = latest;
 ---
 
 <BaseLayout title="Beyond The Score" home>
   <AnnouncementBanner slot="announcement" announcement={homepageAnnouncement} />
   <FeaturedArticle article={featured}>
     <MatchupReportLink report={latestMatchupReport} />
+    <a class="report-archive" href={sitePath('nfl', 'statistics', 'matchups')}>Weekly matchup report archive</a>
   </FeaturedArticle>
   <nav class="league-navigation" aria-label="Leagues">
     <ul class="league-grid">
@@ -38,3 +40,11 @@ const [featured, ...latest] = (await getCollection('articles')).sort((a, b) => a
     </ul>
   </section>
 </BaseLayout>
+
+<style>
+  .report-archive {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+</style>
