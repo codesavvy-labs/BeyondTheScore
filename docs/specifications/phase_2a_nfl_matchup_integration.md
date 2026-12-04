@@ -1,5 +1,7 @@
 # Phase 2A — NFL Weekly Matchup Report Integration
 
+The [owner-approved Phase 2B homepage correction](phase_2b_article_integration.md#owner-approved-homepage-correction) supersedes this phase’s homepage placement requirements. Readers reach the latest report and season archive from the homepage through NFL Statistics.
+
 ## Objective
 
 Integrate the existing, verified 2026 NFL Week 13 quarter-by-quarter matchup report into the Beyond The Score website while preserving the owner-approved Phase 1 homepage design.

@@ -59,27 +59,42 @@ test('editorial article preserves supplied copy, metadata and artwork', async ({
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('home and NFL Articles link to the same editorial article', async ({ page }, info) => {
+test('the homepage leads to the editorial article through NFL Articles', async ({ page }, info) => {
   const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
   await page.goto(base);
-  const feature = page.getByRole('region', { name: title });
-  await expect(feature.getByText(subtitle)).toBeVisible();
-  await expect(feature.getByText('By InfrastructureFirstGM')).toBeVisible();
-  await expect(feature.getByRole('img', { name: bannerAlt })).toBeVisible();
-  await expect(feature.getByRole('link', { name: 'Weekly matchup report archive' })).toHaveAttribute(
-    'href', base + 'nfl/statistics/matchups/',
-  );
-  await expect(page.getByRole('region', { name: 'Latest Articles' }).getByRole('link', { name: title })).toHaveAttribute(
-    'href', base + articlePath,
-  );
-  await feature.getByRole('link', { name: 'Read article' }).click();
+  await page.getByRole('list', { name: 'NFL', exact: true }).getByRole('link', { name: 'Articles' }).click();
+  await expect(page).toHaveURL(base + 'nfl/articles/');
+  const articleLink = page.getByRole('link', { name: title, exact: true });
+  await expect(articleLink).toHaveCount(1);
+  await articleLink.click();
   await expect(page).toHaveURL(base + articlePath);
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL(base);
-  await page.locator('#league-nfl + ul').getByRole('link', { name: 'Articles' }).click();
-  await expect(page).toHaveURL(base + 'nfl/articles/');
-  await page.getByRole('link', { name: title, exact: true }).click();
-  await expect(page).toHaveURL(base + articlePath);
+});
+
+test('existing demonstration articles remain accessible through their categories', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  for (const [league, slug] of [
+    ['NFL', 'winning-football'],
+    ['MLB', 'winning-close-games'],
+    ['NBA', 'why-teamwork-matters'],
+    [undefined, 'what-makes-a-winning-team'],
+  ]) {
+    await page.goto(base);
+    if (league) {
+      await page.getByRole('list', { name: league, exact: true }).getByRole('link', { name: 'Articles' }).click();
+    } else {
+      await page.getByRole('link', { name: 'Search' }).click();
+      const categories = page.getByRole('navigation', { name: 'Content categories' });
+      const toggle = categories.getByRole('button', { name: 'Content categories' });
+      if (await toggle.isVisible()) await toggle.click();
+      await categories.getByRole('link', { name: 'Articles' }).click();
+    }
+    const articlePath = base + 'articles/' + slug + '/';
+    await page.getByRole('main').locator(`a[href="${articlePath}"]`).click();
+    await expect(page).toHaveURL(articlePath);
+    await expect(page.getByText('Demonstration content', { exact: true })).toBeVisible();
+  }
 });
 
 test('article fits 320px with forced colors and keyboard focus', async ({ page }, info) => {

@@ -1,24 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FeaturedArticle from '../components/FeaturedArticle.astro';
-import ArticleCard from '../components/ArticleCard.astro';
-import MatchupReportLink from '../components/MatchupReportLink.astro';
-import { latestMatchupReport } from '../lib/matchup-reports';
-import AnnouncementBanner from '../components/AnnouncementBanner.astro';
-import { homepageAnnouncement } from '../config/announcement';
-import { categories, categoryPath, sitePath, sports } from '../lib/routes';
-
-const latest = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
-const [featured] = latest;
+import { artwork, categories, categoryPath, sitePath, sports } from '../lib/routes';
 ---
 
 <BaseLayout title="Beyond The Score" home>
-  <AnnouncementBanner slot="announcement" announcement={homepageAnnouncement} />
-  <FeaturedArticle article={featured}>
-    <MatchupReportLink report={latestMatchupReport} />
-    <a class="report-archive" href={sitePath('nfl', 'statistics', 'matchups')}>Weekly matchup report archive</a>
-  </FeaturedArticle>
+  <img
+    class="homepage-graphic"
+    src={artwork('featured.png')}
+    width="676"
+    height="325"
+    alt="A football on the turf inside a stadium"
+  />
   <nav class="league-navigation" aria-label="Leagues">
     <ul class="league-grid">
       {sports.map(({ slug, name }) => (
@@ -33,18 +25,10 @@ const [featured] = latest;
       ))}
     </ul>
   </nav>
-  <section class="home-section" aria-labelledby="latest-title">
-    <h2 class="section-title" id="latest-title">Latest Articles</h2>
-    <ul class="card-grid">
-      {latest.map((article) => <ArticleCard article={article} />)}
-    </ul>
-  </section>
 </BaseLayout>
 
 <style>
-  .report-archive {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target);
+  .homepage-graphic {
+    margin-inline: auto;
   }
 </style>

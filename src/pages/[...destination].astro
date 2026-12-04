@@ -13,13 +13,13 @@ export function getStaticPaths() {
   const destinations: { params: { destination: string }; props: Props }[] = [
     { params: { destination: 'search' }, props: { title: 'Search', search: true } },
     ...footerLinks.map(({ slug, name }) => ({ params: { destination: slug }, props: { title: name } })),
-    ...categories.map(({ slug, name }) => ({ params: { destination: slug }, props: { title: name, category: slug } })),
+    ...categories.filter(({ slug }) => slug !== 'articles').map(({ slug, name }) => ({ params: { destination: slug }, props: { title: name, category: slug } })),
   ];
 
   for (const { slug: sport, name } of sports) {
     destinations.push({ params: { destination: sport }, props: { title: name, sport } });
     for (const { slug: category, name: label } of categories) {
-      if (sport === 'nfl' && (category === 'statistics' || category === 'articles')) continue;
+      if (category === 'articles' || (sport === 'nfl' && category === 'statistics')) continue;
       destinations.push({
         params: { destination: `${sport}/${category}` },
         props: { title: `${name} ${label}`, sport, category },

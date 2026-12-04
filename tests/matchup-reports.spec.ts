@@ -14,10 +14,6 @@ test('links connect the homepage, NFL Statistics, season archive and both report
   const latestTitle = await latest.innerText();
 
   await page.goto(base);
-  await page.locator('.featured').getByRole('link', { name: latestTitle, exact: true }).click();
-  await expect(page).toHaveURL(latestPath);
-  await page.getByRole('link', { name: 'Back to Beyond The Score' }).click();
-  await expect(page).toHaveURL(base);
   await page.getByRole('list', { name: 'NFL', exact: true }).getByRole('link', { name: 'Statistics' }).click();
   await expect(page).toHaveURL(base + statistics);
   await page.getByRole('link', { name: latestTitle, exact: true }).click();
@@ -42,6 +38,9 @@ test('links connect the homepage, NFL Statistics, season archive and both report
   await page.getByRole('link', { name: 'Weekly Matchup Report Archive' }).click();
   await page.getByRole('link', { name: 'Back to NFL Statistics' }).click();
   await expect(page).toHaveURL(base + statistics);
+  await page.getByRole('link', { name: latestTitle, exact: true }).click();
+  await page.getByRole('link', { name: 'Back to Beyond The Score' }).click();
+  await expect(page).toHaveURL(base);
 });
 
 test('each Week 13 matchup shows its original four quarter tables without page overflow', async ({ page }, info) => {
