@@ -53,12 +53,13 @@ the scope of each development phase.
 
 ## Deployment
 
-Generate static website files using Astro.
-Deploy through GitHub Actions to GitHub Pages.
+The existing `validate.yml` workflow checks types and runs Playwright on pushes, pull requests and manual runs. Playwright verifies the root build in `dist/` and the project-path build in `dist-preview/`. On a push or manual run from `refs/heads/main`, the validation job uploads only the tested `dist-preview/` tree as the GitHub Pages artifact.
 
-Support GitHub Pages repository-relative URLs
-during development and the BeyondTheScore.com
-custom domain when configured.
+The deploy job requires successful validation and the same main-branch and event conditions. Validation has read-only repository access. The deploy job holds the Pages write and OIDC permissions and targets the `github-pages` environment. It checks the configured Pages path against the tested artifact's `/BeyondTheScore` base before publishing. Production-eligible runs share a concurrency group that serializes validation through deployment without canceling an active run. GitHub can replace an older pending run with a newer one.
+
+Approved content publishes when merged to `main`. To redeploy, select `main` in **Actions → Validate website → Run workflow**. Inspect the `validate` job for check, build, test and upload errors, and the `deploy` job for Pages configuration, environment and publishing errors.
+
+The future BeyondTheScore.com transition uses the existing root build in `dist/`. As part of the approved cutover, configure the custom domain and DNS, switch the artifact upload path to `dist/`, and update the Pages base check to expect the root. Keep both build variants in regression coverage and verify the live domain after deployment.
 
 ## Deferred Decisions
 

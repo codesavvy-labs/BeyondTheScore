@@ -17,6 +17,13 @@ async function openCategories(page: Page) {
 
 test('homepage shows required content and loads artwork without errors or overflow', async ({ page }, info) => {
   const errors: string[] = [];
+  const assets: { type: string; url: string; ok: boolean }[] = [];
+  page.on('response', (response) => {
+    const type = response.request().resourceType();
+    if (['stylesheet', 'font', 'image'].includes(type)) {
+      assets.push({ type, url: response.url(), ok: response.ok() });
+    }
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -58,6 +65,16 @@ test('homepage shows required content and loads artwork without errors or overfl
   const backgroundUrl = background.match(/url\("(.+)"\)/)?.[1];
   expect(backgroundUrl).toBeTruthy();
   expect((await page.request.get(backgroundUrl!)).ok()).toBeTruthy();
+  const loadedFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
+  });
+  expect(loadedFonts).toEqual(expect.arrayContaining(['Inter', 'Barlow Condensed']));
+  expect(assets.map(({ type }) => type)).toEqual(expect.arrayContaining(['stylesheet', 'font', 'image']));
+  for (const asset of assets) {
+    expect(asset.ok, asset.url).toBeTruthy();
+    expect(new URL(asset.url).pathname.startsWith(homePath(info.project.name)), asset.url).toBeTruthy();
+  }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   for (const link of await page.locator('nav a:visible').all()) {
