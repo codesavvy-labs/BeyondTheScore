@@ -14,5 +14,6 @@ const { title, summary, image, alt } = article.data;
     <p>{summary}</p>
     <p class="demo">Demonstration content</p>
     <a class="read-link" href={sitePath('articles', article.id)}>Read article</a>
+    <slot />
   </div>
 </section>

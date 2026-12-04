@@ -1,0 +1,149 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const week13Title = '2026 NFL Week 13 Matchups';
+const week11Title = '2026 NFL Week 11 Matchups';
+const statistics = 'nfl/statistics/';
+const archive = `${statistics}matchups/`;
+const reportUrl = (week: number) => `${archive}2026/week-${week}/`;
+test('links connect the homepage, NFL Statistics, season archive and both reports', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  await page.goto(base + archive);
+  const latest = page.getByRole('main').getByRole('region').first().getByRole('link').first();
+  const latestPath = (await latest.getAttribute('href'))!;
+  const latestTitle = await latest.innerText();
+
+  await page.goto(base);
+  await page.locator('.featured').getByRole('link', { name: latestTitle, exact: true }).click();
+  await expect(page).toHaveURL(latestPath);
+  await page.getByRole('link', { name: 'Back to Beyond The Score' }).click();
+  await expect(page).toHaveURL(base);
+  await page.getByRole('list', { name: 'NFL', exact: true }).getByRole('link', { name: 'Statistics' }).click();
+  await expect(page).toHaveURL(base + statistics);
+  await page.getByRole('link', { name: latestTitle, exact: true }).click();
+  await expect(page).toHaveURL(latestPath);
+  await page.goBack();
+  await page.getByRole('link', { name: 'Weekly Matchup Report Archive' }).click();
+  await expect(page).toHaveURL(base + archive);
+  const season = page.getByRole('region', { name: '2026 Season' });
+  const links = await season.getByRole('link').allTextContents();
+  expect(links.indexOf(week13Title)).toBeGreaterThanOrEqual(0);
+  expect(links.indexOf(week11Title)).toBeGreaterThan(links.indexOf(week13Title));
+  await season.getByRole('link', { name: week13Title }).click();
+  await expect(page).toHaveURL(base + reportUrl(13));
+  await expect(page.getByRole('heading', { name: week13Title })).toBeVisible();
+  await expect(page.getByText('Quarter-by-Quarter Analysis · Statistics Through Week 12')).toBeVisible();
+  await page.getByRole('link', { name: 'Weekly Matchup Report Archive' }).click();
+  await season.getByRole('link', { name: week11Title }).click();
+  await expect(page).toHaveURL(base + reportUrl(11));
+  await expect(page.getByRole('heading', { name: week11Title })).toBeVisible();
+  await expect(page.getByText('Quarter-by-Quarter Analysis · Statistics Through Week 10')).toBeVisible();
+  await expect(page.getByLabel('Matchup', { exact: true }).locator('option')).toHaveCount(13);
+  await page.getByRole('link', { name: 'Weekly Matchup Report Archive' }).click();
+  await page.getByRole('link', { name: 'Back to NFL Statistics' }).click();
+  await expect(page).toHaveURL(base + statistics);
+});
+
+test('each Week 13 matchup shows its original four quarter tables without page overflow', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  const response = await page.goto(base + reportUrl(13));
+  expect(response?.ok()).toBeTruthy();
+
+  // This digest comes from the 14 matchup sections in NFL_Work commit bba0d94.
+  const sections = (await response!.text()).match(/<section id="game-\d+" class="matchup">[\s\S]*?<\/section>/g)!;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sections.join('')));
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  expect(hex).toBe('2ef1c34c57a98fca159938379d1f393adf13e7fdabb3716a51bede23b43eab85');
+
+  const originals = await page.evaluate((markup) => {
+    const report = new DOMParser().parseFromString(markup, 'text/html');
+    return [...report.querySelectorAll('.matchup')].map((game) => ({
+      id: game.id,
+      heading: game.querySelector('h2')!.textContent!,
+      html: game.innerHTML,
+    }));
+  }, sections.join(''));
+  expect(originals).toHaveLength(14);
+  const picker = page.getByLabel('Matchup', { exact: true });
+  await expect(picker.locator('option')).toHaveText(originals.map((game) => game.heading));
+  const initial = page.locator('.matchup:visible');
+  await expect(initial).toHaveAttribute('id', originals[0].id);
+  await picker.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(initial).toHaveAttribute('id', originals[1].id);
+
+  for (const original of originals) {
+    await picker.selectOption(original.id);
+    const matchup = page.locator('.matchup:visible');
+    await expect(matchup).toHaveAttribute('id', original.id);
+    await expect(matchup.getByRole('heading')).toHaveText(original.heading);
+    await expect(matchup.locator('caption')).toHaveText(['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4']);
+    expect(await matchup.innerHTML()).toBe(original.html);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      page.viewportSize()!.width,
+    );
+  }
+
+  const accessibility = await new AxeBuilder({ page }).withTags([
+    'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa',
+  ]).analyze();
+  expect(accessibility.violations).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+for (const week of [11, 13]) {
+  test(`Week ${week} keeps readable ranking colors in light and dark mode`, async ({ page }, info) => {
+    const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+    for (const mode of ['light', 'dark', 'dark without scope'] as const) {
+      await page.emulateMedia({ colorScheme: mode === 'light' ? 'light' : 'dark' });
+      await page.goto(base + reportUrl(week));
+      const report = page.locator('.matchup-report');
+      const matchup = report.locator('.matchup:visible');
+      const palette = [
+        { rank: '1–8', className: 'strong', foreground: 'rgb(21, 83, 52)', background: 'rgb(222, 244, 231)' },
+        { rank: '25–32', className: 'weak', foreground: 'rgb(132, 43, 37)', background: 'rgb(250, 227, 225)' },
+      ];
+
+      // In dark mode also exercise the fallback for browsers without CSS @scope.
+      if (mode === 'dark without scope') {
+        await report.evaluate((element) => {
+          const style = element.nextElementSibling;
+          if (style?.tagName !== 'STYLE' || !style.textContent?.includes('@scope')) {
+            throw new Error('Expected the imported report stylesheet after the report');
+          }
+          style.remove();
+        });
+      }
+
+      await expect(report).toHaveCSS('color-scheme', 'light only');
+      for (const { rank, className, foreground, background } of palette) {
+        const legend = report.locator('.legend').getByText(rank, { exact: true });
+        const cell = matchup.locator(`td.${className}`).first();
+        await expect(legend).toBeVisible();
+        await expect(cell).toBeVisible();
+        for (const highlight of [legend, cell]) {
+          await expect(highlight).toHaveCSS('background-color', background);
+          await expect(highlight).toHaveCSS('color', foreground);
+        }
+        await expect(cell.locator('strong')).toHaveCSS('color', foreground);
+        await expect(cell.locator('small')).toHaveCSS('color', foreground);
+      }
+    }
+  });
+}
+
+test.describe('report without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('all Week 13 tables remain visible', async ({ page }, info) => {
+    const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+    await page.goto(base + reportUrl(13));
+    await expect(page.getByLabel('Matchup', { exact: true })).toBeHidden();
+    await expect(page.getByRole('table')).toHaveCount(56);
+  });
+});

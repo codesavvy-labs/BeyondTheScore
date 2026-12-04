@@ -144,7 +144,11 @@ test('navigation and article links resolve and active categories retain the leag
       const link = secondary.locator(`a[href="${base}${league}/${category}/"]`);
       await link.click();
       await expect(page).toHaveURL(`${base}${league}/${category}/`);
-      await expect(page.getByText('This page is in development.', { exact: false })).toBeVisible();
+      if (league === 'nfl' && category === 'statistics') {
+        await expect(page.getByRole('heading', { name: 'NFL Statistics', exact: true })).toBeVisible();
+      } else {
+        await expect(page.getByText('This page is in development.', { exact: false })).toBeVisible();
+      }
       await expect(primary.locator('[aria-current]')).toHaveText(league.toUpperCase());
       await expect(link).toHaveAttribute('aria-current', 'page');
     }

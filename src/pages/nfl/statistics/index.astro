@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MatchupReportLink from '../../../components/MatchupReportLink.astro';
+import { latestMatchupReport, matchupArchivePath } from '../../../lib/matchup-reports';
+---
+
+<BaseLayout title="NFL Statistics" sport="nfl" category="statistics">
+  <div class="reading">
+    <h1>NFL Statistics</h1>
+    <h2>Latest Weekly Matchup Report</h2>
+    <MatchupReportLink report={latestMatchupReport} />
+    <ul class="destination-links">
+      <li><a href={matchupArchivePath}>Weekly Matchup Report Archive</a></li>
+    </ul>
+  </div>
+</BaseLayout>

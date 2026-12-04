@@ -1,0 +1,23 @@
+---
+import type { matchupReports } from '../lib/matchup-reports';
+
+interface Props {
+  report: typeof matchupReports[number];
+}
+
+const { report } = Astro.props;
+---
+
+<div class="matchup-report-link">
+  <a href={report.href}>{report.title}</a>
+  <p>Quarter-by-Quarter Analysis · Statistics Through Week {report.cutoff}</p>
+</div>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: 700;
+  }
+</style>

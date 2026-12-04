@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FeaturedArticle from '../components/FeaturedArticle.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import MatchupReportLink from '../components/MatchupReportLink.astro';
+import { latestMatchupReport } from '../lib/matchup-reports';
 import AnnouncementBanner from '../components/AnnouncementBanner.astro';
 import { homepageAnnouncement } from '../config/announcement';
 import { categories, categoryPath, sitePath, sports } from '../lib/routes';
@@ -12,7 +14,9 @@ const [featured, ...latest] = (await getCollection('articles')).sort((a, b) => a
 
 <BaseLayout title="Beyond The Score" home>
   <AnnouncementBanner slot="announcement" announcement={homepageAnnouncement} />
-  <FeaturedArticle article={featured} />
+  <FeaturedArticle article={featured}>
+    <MatchupReportLink report={latestMatchupReport} />
+  </FeaturedArticle>
   <nav class="league-navigation" aria-label="Leagues">
     <ul class="league-grid">
       {sports.map(({ slug, name }) => (

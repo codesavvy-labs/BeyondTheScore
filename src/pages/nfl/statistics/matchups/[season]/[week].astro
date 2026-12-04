@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import { matchupArchivePath, matchupReports } from '../../../../../lib/matchup-reports';
+import { sitePath } from '../../../../../lib/routes';
+
+export function getStaticPaths() {
+  return matchupReports.map((report) => ({
+    params: { season: String(report.season), week: `week-${report.week}` },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+---
+
+<BaseLayout title={report.title} sport="nfl" category="statistics">
+  <h1>{report.title}</h1>
+  <p>Quarter-by-Quarter Analysis · Statistics Through Week {report.cutoff}</p>
+  <nav class="report-navigation" aria-label="Matchup report">
+    <a href={matchupArchivePath}>Weekly Matchup Report Archive</a>
+    <a href={sitePath()}>Back to Beyond The Score</a>
+  </nav>
+  <div class="matchup-report" set:html={report.content} />
+  <style is:inline set:html={`@scope (.matchup-report) {${report.styles}}`} />
+  <script is:inline set:html={report.script} />
+</BaseLayout>
+
+<style>
+  .report-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--gap);
+    margin-block: var(--space);
+  }
+
+  .report-navigation a {
+    text-decoration: underline;
+  }
+
+  .matchup-report {
+    margin-inline: auto;
+    max-width: 74rem;
+    color-scheme: only light;
+    background-color: #fff;
+    color: #14283f;
+    font: 1rem/1.45 system-ui, sans-serif;
+  }
+
+  /* Preserve the source palette when the browser skips the imported @scope block. */
+  .matchup-report :global(.strong) {
+    background-color: #def4e7;
+    color: #155334;
+  }
+
+  .matchup-report :global(.weak) {
+    background-color: #fae3e1;
+    color: #842b25;
+  }
+
+  .matchup-report :global(#matchup) {
+    min-height: var(--target);
+    margin-inline: 0;
+    background-color: white;
+    color: inherit;
+  }
+
+  .matchup-report :global(#picker) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space);
+    margin-bottom: var(--space);
+  }
+
+  .matchup-report :global(h2) {
+    margin-top: calc(var(--space) * 2);
+  }
+
+  .matchup-report :global(th[scope="row"]) {
+    overflow-wrap: anywhere;
+  }
+</style>
