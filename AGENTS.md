@@ -2,7 +2,7 @@
 
 ## Project Purpose
 
-Develop BeyondTheScore.com as a professional,
+Develop GoBeyondTheScore.com as a professional,
 accessible sports publication for casual fans.
 
 ## Technology Stack

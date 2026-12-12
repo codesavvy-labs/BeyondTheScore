@@ -23,7 +23,7 @@ Establish automated, verified deployment of Beyond The Score to GitHub Pages usi
 6. Use the minimum required GitHub Actions permissions. Restrict deployment permissions to the jobs requiring them.
 7. Configure the initial production deployment for https://codesavvy-labs.github.io/BeyondTheScore/.
 8. Ensure that the deployed production artifact uses the correct Astro base path. Verify navigation, stylesheets, images, fonts and internal links under `/BeyondTheScore/`.
-9. Preserve compatibility with a future root-path deployment at BeyondTheScore.com. Do not configure the custom domain or modify DNS during this phase.
+9. Preserve compatibility with a future root-path deployment at GoBeyondTheScore.com. Do not configure the custom domain or modify DNS during this phase.
 10. Configure deployment concurrency to prevent overlapping production deployments.
 11. Upload only the generated static website output. Do not commit generated build artifacts.
 

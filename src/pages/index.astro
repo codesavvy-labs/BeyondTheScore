@@ -29,6 +29,14 @@ import { artwork, categories, categoryPath, sitePath, sports } from '../lib/rout
 
 <style>
   .homepage-graphic {
+    width: 777px;
+    margin-top: var(--gap);
     margin-inline: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .homepage-graphic {
+      margin-top: calc(var(--gap) + var(--section-space));
+    }
   }
 </style>

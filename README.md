@@ -1,6 +1,8 @@
 # Beyond The Score
 
-BeyondTheScore.com is a sports publication for casual NFL, MLB and NBA fans. The owner-approved homepage is a stable navigation portal with the original Phase 1 football graphic, white space, and NFL, MLB and NBA columns. Use each league’s category links to find its content. Publishing articles, scores, statistics or reports does not add them to the homepage.
+GoBeyondTheScore.com is a sports publication for casual NFL, MLB and NBA fans. The owner-approved homepage is a stable navigation portal with the GO BEYOND THE SCORE masthead, a centered football photograph and NFL, MLB and NBA columns. Use each league’s category links to find its content. Publishing articles, scores, statistics or reports does not add them to the homepage.
+
+See the [approved homepage specification](docs/specifications/phase-01-homepage.md#4-branding) for artwork, spacing and responsive dimensions.
 
 ## Local development
 
@@ -38,7 +40,7 @@ For the first deployment, obtain owner approval to publish, confirm **Settings �
 
 If publication fails, open the run under **Actions → Validate website**. Check `validate` for type, build, browser-test or artifact-upload failures. Check `deploy` for environment approval, Pages source, base-path or deployment errors. A skipped deploy job is expected on pull requests and non-`main` branches, and when validation fails. Fix the cause and run the workflow again on `main`.
 
-A future BeyondTheScore.com cutover requires owner approval, GitHub Pages custom-domain and DNS configuration, and switching the uploaded build to the validated root output in `dist/`. Update the workflow's Pages base check for the root and verify navigation and assets at the custom domain before accepting the cutover.
+A future GoBeyondTheScore.com cutover requires owner approval, GitHub Pages custom-domain and DNS configuration, and switching the uploaded build to the validated root output in `dist/`. Update the workflow's Pages base check for the root and verify navigation and assets at the custom domain before accepting the cutover.
 
 ## NFL weekly matchup reports
 

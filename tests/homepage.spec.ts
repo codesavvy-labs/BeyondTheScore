@@ -4,6 +4,11 @@ import { expect, test, type Page } from '@playwright/test';
 const categories = ['scores', 'statistics', 'standings', 'schedules', 'articles'];
 const leagues = ['nfl', 'mlb', 'nba'];
 
+async function sha256(bytes: Uint8Array) {
+  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 function homePath(project: string) {
   return project === 'repository' ? '/BeyondTheScore/' : '/';
 }
@@ -31,7 +36,16 @@ test('homepage renders only the approved navigation portal and loads its artwork
   const response = await page.goto(homePath(info.project.name));
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle('Beyond The Score');
-  await expect(page.getByRole('img', { name: 'Beyond The Score' })).toBeVisible();
+  const banner = page.getByRole('img', { name: 'Go Beyond The Score', exact: true });
+  await expect(banner).toBeVisible();
+  const bannerPath = homePath(info.project.name) + 'art/masthead.png';
+  await expect(banner).toHaveAttribute('src', bannerPath);
+  const bannerResponse = await page.request.get(bannerPath);
+  expect(bannerResponse.ok()).toBeTruthy();
+  expect(await sha256(await bannerResponse.body())).toBe(
+    '4a6826edbc170b17e5bab6ded0adbc0f1eaad30ecf707136ea3dd73b05b3e7d9',
+  );
+  await expect(page.locator('.masthead').getByText('GoBeyondTheScore.com', { exact: true })).toBeVisible();
   await expect(page.getByText('All the sports you love. Just the information you want.')).toBeVisible();
   const main = page.getByRole('main');
   const graphic = main.getByRole('img', { name: 'A football on the turf inside a stadium' });
@@ -40,9 +54,9 @@ test('homepage renders only the approved navigation portal and loads its artwork
   await expect(graphic).toHaveAttribute('src', graphicPath);
   const graphicResponse = await page.request.get(graphicPath);
   expect(graphicResponse.ok()).toBeTruthy();
-  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(await graphicResponse.body()));
-  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  expect(hex).toBe('ef1c22c7dc0a070a93f66c59a3951a2d3f92d076494b953c3c9ce132e5376df8');
+  expect(await sha256(await graphicResponse.body())).toBe(
+    'ef1c22c7dc0a070a93f66c59a3951a2d3f92d076494b953c3c9ce132e5376df8',
+  );
   await expect(graphic).toHaveJSProperty('naturalWidth', 676);
   await expect(graphic).toHaveJSProperty('naturalHeight', 325);
   await expect(main.locator(':scope > *')).toHaveCount(2);
@@ -75,9 +89,9 @@ test('homepage renders only the approved navigation portal and loads its artwork
   await expect(header.locator(':scope > *')).toHaveCount(1);
   await expect(page.locator('img')).toHaveCount(2);
   const graphicBox = (await graphic.boundingBox())!;
-  expect(graphicBox.y - (masthead!.y + masthead!.height)).toBeCloseTo(24);
+  expect(graphicBox.y - (masthead!.y + masthead!.height)).toBeCloseTo(viewportWidth >= 1024 ? 88 : 48);
   expect(graphicBox.x + graphicBox.width / 2).toBeCloseTo(viewportWidth / 2);
-  expect(graphicBox.width).toBeCloseTo(Math.min(676, viewportWidth - 2 * gutter));
+  expect(graphicBox.width).toBeCloseTo(Math.min(777, viewportWidth - 2 * gutter));
   expect(Math.abs(graphicBox.height - graphicBox.width * 325 / 676)).toBeLessThan(1);
   const background = await page.locator('.masthead').evaluate((element) => getComputedStyle(element).backgroundImage);
   const backgroundUrl = background.match(/url\("(.+)"\)/)?.[1];
@@ -174,6 +188,7 @@ test('navigation links resolve and active categories retain the league', async (
     const navigation = league === leagues[0] ? page.getByRole('navigation', { name: 'Leagues' }) : primary;
     await navigation.getByRole('link', { name: league.toUpperCase() }).click();
     await expect(page).toHaveURL(`${base}${league}/`);
+    await expect(page.locator('.masthead span')).toHaveText('GoBeyondTheScore.com');
     for (const category of categories) {
       await openCategories(page);
       const secondary = page.getByRole('navigation', { name: 'Content categories' });

@@ -2,7 +2,7 @@
 
 ## 1. Objective
 
-Establish a working Astro website for BeyondTheScore.com
+Establish a working Astro website for GoBeyondTheScore.com
 that implements the homepage design, branding,
 navigation and responsive layout.
 
@@ -40,27 +40,33 @@ Do not modify it.
 
 Publication name: Beyond The Score
 
-Domain: BeyondTheScore.com
+Domain: GoBeyondTheScore.com
 
 Tagline:
 All the sports you love. Just the information you want.
 
-Use the stadium photograph and original three-ball
-masthead artwork identified on the final page of
-the design document.
+Tom and Cheryle approved the GO BEYOND THE SCORE banner and the
+homepage layout below. These decisions supersede earlier artwork
+and spacing directions in the design document and revision notes.
 
-The final-page masthead instructions take provisional
-precedence over earlier masthead instructions.
+Use the supplied, margin-free `public/art/masthead.png` (1199 × 214)
+over the existing stadium background. Center it at up to 760px wide,
+preserve its aspect ratio and use “Go Beyond The Score” as its link
+text alternative. Keep the tagline and domain as separate text.
 
-Preserve the original artwork.
-Do not generate replacement artwork.
-Do not stretch or distort images.
+## 4.1. Homepage photograph
 
-The masthead remains subject to owner approval.
+Display the original `featured.png` (676 × 325) centered at up to
+777px wide, constrained by the content gutters. Scale proportionally
+without cropping. Measure the gaps from the bottom of the stadium
+background to the photo and from the photo to the league navigation.
 
-If the original assets cannot be extracted or
-identified, report the problem rather than
-substituting unrelated artwork.
+| Viewport width | Above photo | Below photo |
+| --- | ---: | ---: |
+| 1024px and wider | 88px | 80px |
+| Below 1024px | 48px | 48px |
+
+Preserve the NFL, MLB and NBA columns and footer search link.
 
 ## 5. Design Tokens
 
