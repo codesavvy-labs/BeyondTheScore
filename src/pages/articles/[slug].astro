@@ -27,7 +27,7 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
 ---
 
 <BaseLayout {title} {sport} category="articles">
-  <article class="reading">
+  <article class:list={["reading", { "offseason-feature": article.id === "offensive-line-offseason" }]}>
     {editorial
       ? <p class="article-sport">{league} / {editorial.category}</p>
       : <p class="demo">Demonstration content</p>}
@@ -61,3 +61,44 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
     )}
   </article>
 </BaseLayout>
+
+<style is:global>
+  .offseason-feature h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .offseason-feature .article-body {
+    font-family: Georgia, "Times New Roman", serif;
+    max-width: 68ch;
+    margin: var(--section-space) auto 0;
+  }
+
+  .offseason-feature .article-body h2 {
+    margin-top: 3rem;
+    font: 700 clamp(2rem, 4vw, 2.5rem)/1.15 var(--font-heading);
+  }
+
+  .offseason-feature .article-body h3 {
+    margin-top: 2.5rem;
+    font-size: clamp(1.625rem, 3vw, 2rem);
+  }
+
+  .offseason-feature .article-body h4 {
+    margin: 2.25rem 0 0;
+    font-size: 1.3em;
+    line-height: 1.25;
+    color: var(--color-primary);
+  }
+
+  .offseason-feature .article-body h2 + h3,
+  .offseason-feature .article-body h3 + h4 {
+    margin-top: 1rem;
+  }
+
+  .offseason-feature h4 + p { margin-top: .5rem; }
+  /* Use normal line spacing through the commentary, then leave a gap before the verdict. */
+  .offseason-feature h4 + p + p,
+  .offseason-feature h4 + p + p + p { margin-top: 0; }
+</style>

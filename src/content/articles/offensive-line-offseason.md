@@ -28,169 +28,169 @@ Now let’s evaluate every team—division by division—through that lens.
 
 #### Baltimore Ravens
 
-FA: Targeted, low-drama additions
+**FA:** Targeted, low-drama additions
 
-Draft: Added depth and versatility
+**Draft:** Added depth and versatility
 
 The Ravens keep building without overreacting—adding players who fit.
 
-Verdict: Consistent Builders. Rarely exposed.
+**Verdict:** *Consistent Builders. Rarely exposed.*
 
 #### Cincinnati Bengals
 
-FA: Worked to improve protection
+**FA:** Worked to improve protection
 
-Draft: Added pieces, but not a full reset
+**Draft:** Added pieces, but not a full reset
 
 There’s progress here, but it still feels like a unit searching for stability.
 
-Verdict: Improved, but still inconsistent.
+**Verdict:** *Improved, but still inconsistent.*
 
 #### Cleveland Browns
 
-FA: Added depth and short-term help
+**FA:** Added depth and short-term help
 
-Draft: Limited investment relative to need
+**Draft:** Limited investment relative to need
 
 There’s more support than before, but too much still depends on remaining healthy.
 
-Verdict: Better depth, but still fragile.
+**Verdict:** *Better depth, but still fragile.*
 
 #### Pittsburgh Steelers
 
-FA: Added physical, system-fit players
+**FA:** Added physical, system-fit players
 
-Draft: Built on their identity
+**Draft:** Built on their identity
 
 Everything matches how they want to play—physical and controlled.
 
-Verdict: Tough, consistent, and built with purpose.
+**Verdict:** *Tough, consistent, and built with purpose.*
 
 ### AFC East
 
 #### Buffalo Bills
 
-FA: Added moderate help
+**FA:** Added moderate help
 
-Draft: Focused on development
+**Draft:** Focused on development
 
 A steady approach—but not one that changes outcomes against top defenses.
 
-Verdict: Stable, but not dominant.
+**Verdict:** *Stable, but not dominant.*
 
 #### Miami Dolphins
 
-FA: Minimal impact additions
+**FA:** Minimal impact additions
 
-Draft: Focused elsewhere
+**Draft:** Focused elsewhere
 
 They still rely on speed and scheme instead of fixing protection.
 
-Verdict: Still avoiding the problem.
+**Verdict:** *Still avoiding the problem.*
 
 #### New England Patriots
 
-FA: Added toughness and experience
+**FA:** Added toughness and experience
 
-Draft: Invested in protection
+**Draft:** Invested in protection
 
 They’re starting to build from the inside out.
 
-Verdict: Improving the right way.
+**Verdict:** *Improving the right way.*
 
 #### New York Jets
 
-FA: Added proven players
+**FA:** Added proven players
 
-Draft: Added depth
+**Draft:** Added depth
 
 If they stay healthy, this group has real upside
 
-Verdict: High ceiling—health matters.
+**Verdict:** *High ceiling—health matters.*
 
 ### AFC South
 
 #### Houston Texans
 
-FA: Few changes
+**FA:** Few changes
 
-Draft: Continued building around the QB
+**Draft:** Continued building around the QB
 
 Everything points to a clear plan.
 
-Verdict: Strong commitment to protection.
+**Verdict:** *Strong commitment to protection.*
 
 #### Indianapolis Colts
 
-FA: Few changes
+**FA:** Few changes
 
-Draft: Modest additions
+**Draft:** Modest additions
 
 The plan is there—but it still needs to show on the field.
 
-Verdict: Betting on improvement.
+**Verdict:** *Betting on improvement.*
 
 #### Jacksonville Jaguars
 
-FA: Targeted additions
+**FA:** Targeted additions
 
-Draft: Not a main focus
+**Draft:** Not a main focus
 
 They improved, but gaps remain.
 
-Verdict: Better, but still uneven.
+**Verdict:** *Better, but still uneven.*
 
 #### Tennessee Titans
 
-FA: Major overhaul
+**FA:** Major overhaul
 
-Draft: Continued investment
+**Draft:** Continued investment
 
 They attacked the problem from both angles.
 
-Verdict: One of the most improved lines.
+**Verdict:** *One of the most improved lines.*
 
 ### AFC West
 
 #### Denver Broncos
 
-FA: Added experience
+**FA:** Added experience
 
-Draft: Added selectively
+**Draft:** Added selectively
 
 This group is improving, but not finished.
 
-Verdict: Moving forward, not complete.
+**Verdict:** *Moving forward, not complete.*
 
 #### Kansas City Chiefs
 
-FA: Smart additions
+**FA:** Smart additions
 
-Draft: Continued pipeline
+**Draft:** Continued pipeline
 
 They treat the offensive line as a priority every year.
 
-Verdict: Elite process.
+**Verdict:** *Elite process.*
 
 #### Las Vegas Raiders
 
-FA: Mixed results
+**FA:** Mixed results
 
-Draft: Inconsistent focus
+**Draft:** Inconsistent focus
 
 There’s still no clear direction up front.
 
-Verdict: They are still searching.
+**Verdict:** *They are still searching.*
 
 #### Los Angeles Chargers
 
-FA: Added key pieces
+**FA:** Added key pieces
 
-Draft: Continued investment
+**Draft:** Continued investment
 
 They are clearly focused on protecting the quarterback.
 
-Verdict: Strong commitment.
+**Verdict:** *Strong commitment.*
 
 ## NFC
 
@@ -198,169 +198,169 @@ Verdict: Strong commitment.
 
 #### Chicago Bears
 
-FA: Immediate upgrades
+**FA:** Immediate upgrades
 
-Draft: Built for the future
+**Draft:** Built for the future
 
 They fully committed to fixing the problem.
 
-Verdict: Done the right way.
+**Verdict:** *Done the right way.*
 
 #### Detroit Lions
 
-FA: Maintained strength
+**FA:** Maintained strength
 
-Draft: Added depth
+**Draft:** Added depth
 
 Already strong—and now even deeper.
 
-Verdict: Elite and improving.
+**Verdict:** *Elite and improving.*
 
 #### Green Bay Packers
 
-FA: Added veteran stability
+**FA:** Added veteran stability
 
-Draft: Added versatile youth
+**Draft:** Added versatile youth
 
 They continue to build in layers.
 
-Verdict: Smart and sustainable.
+**Verdict:** *Smart and sustainable.*
 
 #### Minnesota Vikings
 
-FA: Limited moves
+**FA:** Limited moves
 
-Draft: Minimal Impact
+**Draft:** Minimal Impact
 
 Weak spots still remain.
 
-Verdict: Still vulnerable.
+**Verdict:** *Still vulnerable.*
 
 ### NFC East
 
 #### Dallas Cowboys
 
-FA: Few changes
+**FA:** Few changes
 
-Draft: Key additions
+**Draft:** Key additions
 
 Youth helps—but depth is still an issue
 
-Verdict: Improving, but incomplete.
+**Verdict:** *Improving, but incomplete.*
 
 #### New York Giants
 
-FA: Added competition
+**FA:** Added competition
 
-Draft: Development pieces
+**Draft:** Development pieces
 
 They are moving forward—slowly.
 
-Verdict: Small steps forward.
+**Verdict:** *Small steps forward.*
 
 #### Philadelphia Eagles
 
-FA: Added depth
+**FA:** Added depth
 
-Draft: Premium investment
+**Draft:** Premium investment
 
 They continue to dominate up front.
 
-Verdict: Best in the league at this.
+**Verdict:** *Best in the league at this.*
 
 #### Washington Commanders
 
-FA: Added help
+**FA:** Added help
 
-Draft: Continued investment
+**Draft:** Continued investment
 
 They’re improving, but not there yet.
 
-Verdict: Heading in the right direction.
+**Verdict:** *Heading in the right direction.*
 
 ### NFC South
 
 #### Atlanta Falcons
 
-FA: Maintained core
+**FA:** Maintained core
 
-Draft: Limited Focus
+**Draft:** Limited Focus
 
 They stayed steady but didn’t improve much.
 
-Verdict: Stable, not stronger.
+**Verdict:** *Stable, not stronger.*
 
 #### Carolina Panthers
 
-FA: Added protection
+**FA:** Added protection
 
-Draft: Continued building
+**Draft:** Continued building
 
 They are clearly trying to fix the problem.
 
-Verdict: Committed to improvement.
+**Verdict:** *Committed to improvement.*
 
 #### New Orleans Saints
 
-FA: Patchwork additions
+**FA:** Patchwork additions
 
-Draft: Limited impact
+**Draft:** Limited impact
 
 This group still feels pieced together.
 
-Verdict: Aging and inconsistent.
+**Verdict:** *Aging and inconsistent.*
 
 #### Tampa Bay Buccaneers
 
-FA: Selective additions
+**FA:** Selective additions
 
-Draft: Added depth
+**Draft:** Added depth
 
 Solid—but not a top group.
 
-Verdict: Reliable, not elite.
+**Verdict:** *Reliable, not elite.*
 
 ### NFC West
 
 #### Arizona Cardinals
 
-FA: Added players
+**FA:** Added players
 
-Draft: Development focus
+**Draft:** Development focus
 
 Still rebuilding.
 
-Verdict: Long-term project.
+**Verdict:** *Long-term project.*
 
 #### Los Angeles Rams
 
-FA: Few changes
+**FA:** Few changes
 
-Draft: Young additions
+**Draft:** Young additions
 
 They’re relying on development.
 
-Verdict: Needs time.
+**Verdict:** *Needs time.*
 
 #### San Francisco 49ers
 
-FA: Smart additions
+**FA:** Smart additions
 
-Draft: System fits
+**Draft:** System fits
 
 They continue to maximize what they have.
 
-Verdict: Efficient and effective.
+**Verdict:** *Efficient and effective.*
 
 #### Seattle Seahawks
 
-FA: Minimal impact
+**FA:** Minimal impact
 
-Draft: Missed opportunity
+**Draft:** Missed opportunity
 
 They had chances to fix it—and didn’t
 
-Verdict: Still exposed.
+**Verdict:** *Still exposed.*
 
 ## Final Takeaway
 

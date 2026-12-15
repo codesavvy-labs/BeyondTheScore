@@ -138,6 +138,30 @@ test('NFL readers can navigate both Infrastructure First installments', async ({
   const assets = await images.evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
   const body = article.locator('.article-body');
   await expect(body.locator('h4')).toHaveCount(32);
+  await expect(body).toHaveCSS('font-family', /^Georgia,/);
+  if (page.viewportSize()!.width >= 768) {
+    await expect(body).toHaveCSS('font-size', '18px');
+    await expect(body).toHaveCSS('line-height', '30.6px');
+  }
+  const evaluations = await body.locator('h4').evaluateAll(teams => teams.map(team => {
+    const fa = team.nextElementSibling!;
+    const draft = fa.nextElementSibling!;
+    const commentary = draft.nextElementSibling!;
+    const verdict = commentary.nextElementSibling!;
+    return [
+      fa.querySelector('strong')?.textContent,
+      draft.querySelector('strong')?.textContent,
+      getComputedStyle(draft).marginTop,
+      commentary.tagName,
+      getComputedStyle(commentary).marginTop,
+      getComputedStyle(verdict).marginTop,
+      verdict.querySelector('strong')?.textContent,
+      verdict.querySelector('em')?.textContent,
+    ];
+  }));
+  for (const evaluation of evaluations) {
+    expect(evaluation).toEqual(['FA:', 'Draft:', '0px', 'P', '0px', '16px', 'Verdict:', expect.stringMatching(/.+/)]);
+  }
   await expect(body.getByRole('heading', { name: 'Los Angeles Rams' })).toBeVisible();
   await expect(body).toContainText('Can you control the line of scrimmage?');
   await expect(body.locator('p').last()).toContainText('from Day 1.');
