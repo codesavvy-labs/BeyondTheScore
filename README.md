@@ -53,7 +53,7 @@ To preview the production build locally, run `npm run build` followed by `npm ru
 ## Editorial articles
 
 1. Add the approved Markdown to `src/content/articles/<slug>.md`. The filename determines `/articles/<slug>/`. Preserve the approved paragraphs and use `## **Heading**` for a bold section heading.
-2. Set `title`, `summary` (the subtitle), `sport` (lowercase league slug), `category`, `published` (quoted `YYYY-MM-DD`), optional `updated` (quoted `YYYY-MM`), `source` (the original article's HTTPS URL), and `author` (the author record's filename without `.json`). Lower `order` values appear first in the article’s league listing. The site-wide Articles category lists general articles without a league.
+2. Set `title`, `summary` (the subtitle), `sport` (lowercase league slug), `category`, `published` (quoted `YYYY-MM-DD`), optional `updated` (quoted `YYYY-MM`), and `author` (the author record's filename without `.json`). Set `source` to the original article’s verified HTTPS URL. Use the same `series` name on related installments to link them by original publication date. Lower `order` values appear first in the article’s league listing. The site-wide Articles category lists general articles without a league.
 3. Place the approved banner in `src/assets/articles/`, set `image` to its path relative to the Markdown file, and supply descriptive `alt` text. Reuse the author's record in `src/content/authors/`. For a new author, provide `byline`, `publication`, the HTTPS homepage `url`, `alt`, and a relative `logo` path to the approved file in `src/assets/authors/`.
 4. Run `npm run check` and `npm test`, then review the article in the local preview before publication. From the homepage, open **Articles** under NFL to find published NFL articles.
 
@@ -62,7 +62,8 @@ For Phase 2B owner review, run `npm run dev` and open these paths on the printed
 | Path | Review |
 | --- | --- |
 | `/` | Phase 1 graphic, white space and three league navigation columns |
-| `/articles/infrastructure-first/` | Complete article, author, dates and attribution |
+| `/articles/infrastructure-first/` | First installment, author, dates and attribution |
+| `/articles/offensive-line-offseason/` | Second installment, April 27 publication date and series navigation |
 | `/nfl/articles/` | NFL article listing |
 | `/nfl/statistics/` | Latest weekly matchup report and archive links |
 | `/nfl/statistics/matchups/` | Weekly matchup report archive |

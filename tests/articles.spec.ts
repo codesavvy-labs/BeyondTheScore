@@ -116,3 +116,39 @@ test('article fits 320px with forced colors and keyboard focus', async ({ page }
   await expect(byline).toHaveCSS('forced-color-adjust', 'auto');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('NFL readers can navigate both Infrastructure First installments', async ({ page }, info) => {
+  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+  const second = 'Infrastructure First: Who Actually Built Their Offensive Line This Offseason?';
+  await page.goto(base + 'nfl/articles/');
+  await page.getByRole('link', { name: second, exact: true }).click();
+  const path = base + 'articles/offensive-line-offseason/';
+  await expect(page).toHaveURL(path);
+  const article = page.getByRole('article');
+  await expect(article.locator('h1')).toHaveText(second);
+  await expect(article.locator('h1 + p')).toHaveText('“Most teams added players—few actually fixed protection”');
+  await expect(article.locator('time')).toHaveText('April 27, 2026');
+  await expect(article.locator('time')).toHaveAttribute('datetime', '2026-04-27');
+  await expect(article.getByRole('link', { name: 'InfrastructureFirstGM' })).toHaveAttribute('href', authorUrl);
+  await expect(article.getByRole('link', { name: 'Read the original article on InfrastructureFirst' })).toHaveAttribute(
+    'href', authorUrl + '/p/infrastructure-first-who-actually',
+  );
+  const images = article.locator('img');
+  await expect(images).toHaveCount(2);
+  const assets = await images.evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
+  const body = article.locator('.article-body');
+  await expect(body.locator('h4')).toHaveCount(32);
+  await expect(body.getByRole('heading', { name: 'Los Angeles Rams' })).toBeVisible();
+  await expect(body).toContainText('Can you control the line of scrimmage?');
+  await expect(body.locator('p').last()).toContainText('from Day 1.');
+  const blocks = await body.locator(':scope > *').evaluateAll(nodes => nodes.map(node => [node.tagName, node.textContent]));
+  expect(await sha256(JSON.stringify(blocks))).toBe('73a9ab57668356bfcd6b9307cd5587653b607ad75b0237865cb84018bc029944');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const series = article.getByRole('navigation', { name: 'Infrastructure First series' });
+  await series.getByRole('link', { name: 'Previous in series — ' + title }).click();
+  await expect(page).toHaveURL(base + articlePath);
+  expect(await images.evaluateAll(nodes => nodes.map(node => node.getAttribute('src')))).toEqual(assets);
+  await series.getByRole('link', { name: 'Next in series — ' + second }).click();
+  await expect(page).toHaveURL(path);
+});

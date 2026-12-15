@@ -34,6 +34,7 @@ const articles = defineCollection({
       published: z.iso.date(),
       updated: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
       source: httpsUrl,
+      series: z.string().min(1).optional(),
     }).strict(),
     z.object({
       ...articleFields,

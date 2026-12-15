@@ -1,7 +1,7 @@
 ---
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { artwork, sports } from '../../lib/routes';
+import { artwork, sitePath, sports } from '../../lib/routes';
 
 export async function getStaticPaths() {
   return (await getCollection('articles')).map((article) => ({ params: { slug: article.id }, props: { article } }));
@@ -11,6 +11,15 @@ const { article } = Astro.props as { article: CollectionEntry<'articles'> };
 const { title, summary, image, alt, sport } = article.data;
 const editorial = article.data.author ? article.data : undefined;
 const author = editorial && (await getEntry(editorial.author)).data;
+const series = editorial?.series;
+const installments = series
+  ? (await getCollection('articles')).flatMap(({ id, data }) =>
+      data.author && data.series === series ? [{ id, title: data.title, published: data.published }] : []
+    ).sort((a, b) => a.published.localeCompare(b.published))
+  : [];
+const position = installments.findIndex(({ id }) => id === article.id);
+const previous = installments[position - 1];
+const next = installments[position + 1];
 const { Content } = await render(article);
 const league = sports.find(({ slug }) => slug === sport)?.name;
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -44,5 +53,11 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
       : <img class="article-hero editorial-image" src={image.src} alt={alt} width={image.width} height={image.height} />}
     <div class="article-body"><Content /></div>
     {editorial && author && <p><a href={editorial.source}>Read the original article on {author.publication}</a></p>}
+    {(previous || next) && (
+      <nav aria-label={series + ' series'}>
+        {previous && <p><a rel="prev" href={sitePath('articles', previous.id)}>Previous in series — {previous.title}</a></p>}
+        {next && <p><a rel="next" href={sitePath('articles', next.id)}>Next in series — {next.title}</a></p>}
+      </nav>
+    )}
   </article>
 </BaseLayout>

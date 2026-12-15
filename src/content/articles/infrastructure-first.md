@@ -8,6 +8,7 @@ category: "Analysis & Opinion"
 source: "https://infrastructurefirstgm.substack.com/p/infrastructure-first-why-smart-teams"
 image: ../../assets/articles/infrastructure-first.webp
 alt: Illustration of an offensive line protecting its quarterback
+series: Infrastructure First
 order: -1
 author: infrastructurefirst
 ---
