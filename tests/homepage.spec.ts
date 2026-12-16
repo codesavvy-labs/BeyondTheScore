@@ -9,9 +9,7 @@ async function sha256(bytes: Uint8Array) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function homePath(project: string) {
-  return project === 'repository' ? '/BeyondTheScore/' : '/';
-}
+const homePath = '/';
 
 async function openCategories(page: Page) {
   const toggle = page.getByRole('button', { name: 'Content categories' });
@@ -20,7 +18,7 @@ async function openCategories(page: Page) {
   }
 }
 
-test('homepage renders only the approved navigation portal and loads its artwork', async ({ page }, info) => {
+test('homepage renders only the approved navigation portal and loads its artwork', async ({ page }) => {
   const errors: string[] = [];
   const assets: { type: string; url: string; ok: boolean }[] = [];
   page.on('response', (response) => {
@@ -33,12 +31,12 @@ test('homepage renders only the approved navigation portal and loads its artwork
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  const response = await page.goto(homePath(info.project.name));
+  const response = await page.goto(homePath);
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle('Go Beyond the Score');
   const banner = page.getByRole('img', { name: 'Go Beyond the Score', exact: true });
   await expect(banner).toBeVisible();
-  const bannerPath = homePath(info.project.name) + 'art/masthead.png';
+  const bannerPath = homePath + 'art/masthead.png';
   await expect(banner).toHaveAttribute('src', bannerPath);
   const bannerResponse = await page.request.get(bannerPath);
   expect(bannerResponse.ok()).toBeTruthy();
@@ -50,7 +48,7 @@ test('homepage renders only the approved navigation portal and loads its artwork
   const main = page.getByRole('main');
   const graphic = main.getByRole('img', { name: 'A football on the turf inside a stadium' });
   await expect(graphic).toBeVisible();
-  const graphicPath = homePath(info.project.name) + 'art/featured.png';
+  const graphicPath = homePath + 'art/featured.png';
   await expect(graphic).toHaveAttribute('src', graphicPath);
   const graphicResponse = await page.request.get(graphicPath);
   expect(graphicResponse.ok()).toBeTruthy();
@@ -105,7 +103,9 @@ test('homepage renders only the approved navigation portal and loads its artwork
   expect(assets.map(({ type }) => type)).toEqual(expect.arrayContaining(['stylesheet', 'font', 'image']));
   for (const asset of assets) {
     expect(asset.ok, asset.url).toBeTruthy();
-    expect(new URL(asset.url).pathname.startsWith(homePath(info.project.name)), asset.url).toBeTruthy();
+    const url = new URL(asset.url);
+    expect(url.origin, asset.url).toBe(new URL(page.url()).origin);
+    expect(url.pathname, asset.url).not.toMatch(/^\/BeyondTheScore(?:\/|$)/i);
   }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
@@ -117,8 +117,8 @@ test('homepage renders only the approved navigation portal and loads its artwork
   expect(errors).toEqual([]);
 });
 
-test('homepage league buttons are equally sized, aligned and clickable at their edges', async ({ page }, info) => {
-  const base = homePath(info.project.name);
+test('homepage league buttons are equally sized, aligned and clickable at their edges', async ({ page }) => {
+  const base = homePath;
   const desktop = page.viewportSize()!.width >= 1024;
   await page.goto(base);
   const navigation = page.getByRole('navigation', { name: 'Leagues' });
@@ -152,7 +152,7 @@ test('homepage league buttons are equally sized, aligned and clickable at their 
 test('all three league buttons and labels fit on a 320px smartphone', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'Uses the smartphone viewport and touch configuration');
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto(homePath(info.project.name));
+  await page.goto(homePath);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
   const links = page.getByRole('navigation', { name: 'Leagues' }).getByRole('heading', { level: 2 }).getByRole('link');
@@ -174,8 +174,8 @@ test('all three league buttons and labels fit on a 320px smartphone', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('navigation links resolve and active categories retain the league', async ({ page }, info) => {
-  const base = homePath(info.project.name);
+test('navigation links resolve and active categories retain the league', async ({ page }) => {
+  const base = homePath;
   await page.goto(base);
   for (const href of new Set(await page.locator('a[href^="/"]').evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')!),
@@ -210,8 +210,8 @@ test('navigation links resolve and active categories retain the league', async (
   await expect(page).toHaveURL(base);
 });
 
-test('homepage search remains available in the footer', async ({ page }, info) => {
-  const base = homePath(info.project.name);
+test('homepage search remains available in the footer', async ({ page }) => {
+  const base = homePath;
   await page.goto(base);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Search' }).click();
   await expect(page).toHaveURL(`${base}search/`);
@@ -220,14 +220,14 @@ test('homepage search remains available in the footer', async ({ page }, info) =
 });
 
 test('keyboard users can skip the header and operate the mobile menu', async ({ page }, info) => {
-  await page.goto(homePath(info.project.name));
+  await page.goto(homePath);
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
   expect(await skip.evaluate((link) => getComputedStyle(link).outlineStyle)).toBe('solid');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  await page.goto(homePath(info.project.name) + 'nfl/');
+  await page.goto(homePath + 'nfl/');
   const secondary = page.getByRole('navigation', { name: 'Content categories' });
   const toggle = secondary.getByRole('button', { name: 'Content categories' });
   const scores = secondary.getByRole('link', { name: 'Scores & Recaps' });
@@ -247,16 +247,16 @@ test('keyboard users can skip the header and operate the mobile menu', async ({ 
   }
 });
 
-test('homepage passes automated WCAG A and AA checks', async ({ page }, info) => {
-  await page.goto(homePath(info.project.name));
+test('homepage passes automated WCAG A and AA checks', async ({ page }) => {
+  await page.goto(homePath);
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(result.violations).toEqual([]);
 });
 
-test('each homepage league heading has five links to its own categories', async ({ page }, info) => {
-  const base = homePath(info.project.name);
+test('each homepage league heading has five links to its own categories', async ({ page }) => {
+  const base = homePath;
   await page.goto(base);
   for (const league of leagues) {
     const group = page.getByRole('list', { name: league.toUpperCase(), exact: true });

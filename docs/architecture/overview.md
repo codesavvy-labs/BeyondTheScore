@@ -53,13 +53,13 @@ the scope of each development phase.
 
 ## Deployment
 
-The existing `validate.yml` workflow checks types and runs Playwright on pushes, pull requests and manual runs. Playwright verifies the root build in `dist/` and the project-path build in `dist-preview/`. On a push or manual run from `refs/heads/main`, the validation job uploads only the tested `dist-preview/` tree as the GitHub Pages artifact.
+The `validate.yml` workflow checks types and runs Playwright on pushes, pull requests and manual runs. All viewports use a single production build. On a push or manual run from `refs/heads/main`, validation uploads the tested `dist/` tree as the GitHub Pages artifact.
 
-The deploy job requires successful validation and the same main-branch and event conditions. Validation has read-only repository access. The deploy job holds the Pages write and OIDC permissions and targets the `github-pages` environment. It checks the configured Pages path against the tested artifact's `/BeyondTheScore` base before publishing. Production-eligible runs share a concurrency group that serializes validation through deployment without canceling an active run. GitHub can replace an older pending run with a newer one.
+The deploy job requires successful validation and the same main-branch and event conditions. Validation has read-only repository access. The deploy job holds the Pages write and OIDC permissions and targets the `github-pages` environment. It checks the configured Pages URL against `https://gobeyondthescore.com/` before publishing. Production-eligible runs share a concurrency group that serializes validation through deployment without canceling an active run. GitHub can replace an older pending run with a newer one.
 
 Approved content publishes when merged to `main`. To redeploy, select `main` in **Actions → Validate website → Run workflow**. Inspect the `validate` job for check, build, test and upload errors, and the `deploy` job for Pages configuration, environment and publishing errors.
 
-The future GoBeyondTheScore.com transition uses the existing root build in `dist/`. As part of the approved cutover, configure the custom domain and DNS, switch the artifact upload path to `dist/`, and update the Pages base check to expect the root. Keep both build variants in regression coverage and verify the live domain after deployment.
+Astro fixes the base at `/` and provides the production origin for canonical links. Using one build prevents differences between tested and published asset paths. The domain test inventories the static files and checks page references against that inventory.
 
 ## Deferred Decisions
 
@@ -75,7 +75,7 @@ by an implementation phase.
 ## Phase 1 decisions
 
 - Astro generates the homepage, demonstration article pages and development-status destinations as static HTML. A single route table defines global and league-specific navigation. The URL carries the selected league, so direct visits and category changes behave consistently.
-- `SITE_BASE` controls the root or repository-relative prefix. A shared URL helper applies it to routes and public artwork. Type-checked Markdown frontmatter links the demonstration content to its images.
+- A shared URL helper applies Astro’s base to routes and public artwork. Type-checked Markdown frontmatter links the demonstration content to its images.
 - Inter and Barlow Condensed are served locally. Lucide icons render as static markup. The mobile category disclosure uses a small script, and the links remain available if JavaScript is disabled.
 - The shared masthead displays the approved GO BEYOND THE SCORE banner over the stadium background. The tagline and GoBeyondTheScore.com remain separate HTML text. The banner scales proportionally up to 760px wide.
 - The featured, sport-card and recent-article photographs were available only within the flattened homepage mockup. Phase 1 uses seven crops of those embedded pixels for review. Standalone originals were unavailable. The desktop recent-article layout follows the mockup's side-by-side cards with thumbnail-and-text rows within each card.

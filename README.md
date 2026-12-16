@@ -24,23 +24,23 @@ npx playwright install --no-shell chromium
 npm test
 ```
 
-On Linux, add `--with-deps` to the Playwright installation command if system browser dependencies are missing. `npm test` builds and tests the root site and builds a separate repository-relative preview. The suite checks navigation, images, keyboard interaction, page overflow and automated accessibility at mobile, tablet and desktop sizes.
+On Linux, add `--with-deps` to the Playwright installation command if system browser dependencies are missing. `npm test` builds and tests the root site. The suite checks navigation, images, keyboard interaction, page overflow and automated accessibility at mobile, tablet and desktop sizes.
 
-The default production build is written to `dist/` with base `/`. Playwright builds the GitHub Pages output in `dist-preview/` with base `/BeyondTheScore` and tests both builds.
+Astro builds the production site for https://gobeyondthescore.com/ in `dist/` with base `/`.
 
 See the [Phase 1 architecture and artwork notes](docs/architecture/overview.md#phase-1-decisions) for the route model and items requiring owner review.
 
 ## Publish to GitHub Pages
 
-The **Validate website** workflow runs on pushes, pull requests and manual runs. It checks types and runs Playwright against both production builds. A successful push or manual run on `main` uploads the tested `dist-preview/` output and publishes it at [the GitHub Pages project URL](https://codesavvy-labs.github.io/BeyondTheScore/).
+The **Validate website** workflow runs on pushes, pull requests and manual runs. It checks types and runs Playwright against the production build. Successful pushes and manual runs on `main` upload the tested `dist/` and deploy to [Go Beyond the Score](https://gobeyondthescore.com/).
 
 For future content, follow the article or matchup report instructions below, preview the result, and submit it for review. Merging an approved change into `main` triggers publication. For a manual deployment, open **Actions → Validate website → Run workflow**, select **main**, and run the workflow.
 
-For the first deployment, obtain owner approval to publish, confirm **Settings → Pages** uses **GitHub Actions**, and confirm the `github-pages` environment permits deployments from `main`. Merge the approved workflow into `main` to start the initial run. After deployment, open the URL reported by the `deploy` job and check the homepage, Infrastructure First article, matchup archive and Week 11 and Week 13 selectors.
+After deployment, check the homepage artwork and styles, article navigation, matchup archive and weekly selectors.
 
 If publication fails, open the run under **Actions → Validate website**. Check `validate` for type, build, browser-test or artifact-upload failures. Check `deploy` for environment approval, Pages source, base-path or deployment errors. A skipped deploy job is expected on pull requests and non-`main` branches, and when validation fails. Fix the cause and run the workflow again on `main`.
 
-A future GoBeyondTheScore.com cutover requires owner approval, GitHub Pages custom-domain and DNS configuration, and switching the uploaded build to the validated root output in `dist/`. Update the workflow's Pages base check for the root and verify navigation and assets at the custom domain before accepting the cutover.
+Deployment stops if the Pages URL differs from the custom domain root.
 
 ## NFL weekly matchup reports
 
@@ -48,7 +48,7 @@ From the homepage, open **Statistics** under NFL to find the latest matchup repo
 
 To add a week, copy a verified, self-contained HTML export from the NFL matchup generator into `src/content/matchup-reports/`. Keep the export intact and use its generated filename, `nfl_YYYY_week_WW_stats_through_CC.html`, with a two-digit matchup week and cutoff. Keep one file per season and matchup week. Astro adds the report to the archive and links the newest season and week from NFL Statistics on the next build.
 
-To preview the production build locally, run `npm run build` followed by `npm run preview` and open the printed URL. For a repository-path preview, use `SITE_BASE=/BeyondTheScore npm run build` and `SITE_BASE=/BeyondTheScore npm run preview`, then open the printed server URL with `/BeyondTheScore/` appended to the origin.
+To preview the production build locally, run `npm run build` followed by `npm run preview` and open the printed URL.
 
 ## Editorial articles
 

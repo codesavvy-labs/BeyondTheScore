@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'static',
-  base: process.env.SITE_BASE || '/',
+  site: 'https://gobeyondthescore.com',
+  base: '/',
   trailingSlash: 'always',
 });

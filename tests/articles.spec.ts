@@ -13,8 +13,8 @@ async function sha256(value: string | Uint8Array) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-test('editorial article preserves supplied copy, metadata and artwork', async ({ page }, info) => {
-  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+test('editorial article preserves supplied copy, metadata and artwork', async ({ page }) => {
+  const base = '/';
   await page.goto(base + articlePath);
   const article = page.getByRole('article');
   await expect(article.getByRole('heading', { level: 1 })).toHaveText(title);
@@ -59,8 +59,8 @@ test('editorial article preserves supplied copy, metadata and artwork', async ({
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('the homepage leads to the editorial article through NFL Articles', async ({ page }, info) => {
-  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+test('the homepage leads to the editorial article through NFL Articles', async ({ page }) => {
+  const base = '/';
   await page.goto(base);
   await page.getByRole('list', { name: 'NFL', exact: true }).getByRole('link', { name: 'Articles' }).click();
   await expect(page).toHaveURL(base + 'nfl/articles/');
@@ -72,8 +72,8 @@ test('the homepage leads to the editorial article through NFL Articles', async (
   await expect(page).toHaveURL(base);
 });
 
-test('existing demonstration articles remain accessible through their categories', async ({ page }, info) => {
-  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+test('existing demonstration articles remain accessible through their categories', async ({ page }) => {
+  const base = '/';
   for (const [league, slug] of [
     ['NFL', 'winning-football'],
     ['MLB', 'winning-close-games'],
@@ -117,8 +117,8 @@ test('article fits 320px with forced colors and keyboard focus', async ({ page }
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test('NFL readers can navigate both Infrastructure First installments', async ({ page }, info) => {
-  const base = info.project.name === 'repository' ? '/BeyondTheScore/' : '/';
+test('NFL readers can navigate both Infrastructure First installments', async ({ page }) => {
+  const base = '/';
   const second = 'Infrastructure First: Who Actually Built Their Offensive Line This Offseason?';
   await page.goto(base + 'nfl/articles/');
   await page.getByRole('link', { name: second, exact: true }).click();
