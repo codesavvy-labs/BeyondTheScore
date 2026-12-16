@@ -51,10 +51,14 @@ jobs:
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          if [[ "${PAGES_URL%/}" != "https://gobeyondthescore.com" ]]; then
-            echo "::error::Expected Pages at https://gobeyondthescore.com/"
-            exit 1
-          fi
+          # Pages may report HTTP when HTTPS enforcement is off.
+          case "${PAGES_URL%/}" in
+            https://gobeyondthescore.com|http://gobeyondthescore.com) ;;
+            *)
+              echo "::error::Expected the gobeyondthescore.com root. Pages reported $PAGES_URL"
+              exit 1
+              ;;
+          esac
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
