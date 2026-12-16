@@ -35,8 +35,8 @@ test('homepage renders only the approved navigation portal and loads its artwork
   });
   const response = await page.goto(homePath(info.project.name));
   expect(response?.ok()).toBeTruthy();
-  await expect(page).toHaveTitle('Beyond The Score');
-  const banner = page.getByRole('img', { name: 'Go Beyond The Score', exact: true });
+  await expect(page).toHaveTitle('Go Beyond the Score');
+  const banner = page.getByRole('img', { name: 'Go Beyond the Score', exact: true });
   await expect(banner).toBeVisible();
   const bannerPath = homePath(info.project.name) + 'art/masthead.png';
   await expect(banner).toHaveAttribute('src', bannerPath);

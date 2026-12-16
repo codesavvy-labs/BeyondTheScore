@@ -18,7 +18,7 @@ const { report } = Astro.props;
   <p>Quarter-by-Quarter Analysis · Statistics Through Week {report.cutoff}</p>
   <nav class="report-navigation" aria-label="Matchup report">
     <a href={matchupArchivePath}>Weekly Matchup Report Archive</a>
-    <a href={sitePath()}>Back to Beyond The Score</a>
+    <a href={sitePath()}>Back to Go Beyond the Score</a>
   </nav>
   <div class="matchup-report" set:html={report.content} />
   <style is:inline set:html={`@scope (.matchup-report) {${report.styles}}`} />
