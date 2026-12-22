@@ -6,12 +6,14 @@ const week11Title = '2026 NFL Week 11 Matchups';
 const statistics = 'nfl/statistics/';
 const archive = `${statistics}matchups/`;
 const reportUrl = (week: number) => `${archive}2026/week-${week}/`;
-test('links connect the homepage, NFL Statistics, season archive and both reports', async ({ page }) => {
+test('links connect the homepage, NFL Statistics, season archive and weekly reports', async ({ page }) => {
   const base = '/';
   await page.goto(base + archive);
   const latest = page.getByRole('main').getByRole('region').first().getByRole('link').first();
   const latestPath = (await latest.getAttribute('href'))!;
   const latestTitle = await latest.innerText();
+  expect(latestPath).toBe(base + reportUrl(16));
+  expect(latestTitle).toBe('2026 NFL Week 16 Matchups');
 
   await page.goto(base);
   await page.getByRole('list', { name: 'NFL', exact: true }).getByRole('link', { name: 'Statistics' }).click();
@@ -23,6 +25,7 @@ test('links connect the homepage, NFL Statistics, season archive and both report
   await expect(page).toHaveURL(base + archive);
   const season = page.getByRole('region', { name: '2026 Season' });
   const links = await season.getByRole('link').allTextContents();
+  expect(links).toEqual([16, 15, 14, 13, 11].map((week) => `2026 NFL Week ${week} Matchups`));
   expect(links.indexOf(week13Title)).toBeGreaterThanOrEqual(0);
   expect(links.indexOf(week11Title)).toBeGreaterThan(links.indexOf(week13Title));
   await season.getByRole('link', { name: week13Title }).click();
@@ -46,6 +49,7 @@ test('links connect the homepage, NFL Statistics, season archive and both report
 for (const { week, count, expectedHash } of [
   { week: 13, count: 14, expectedHash: '2ef1c34c57a98fca159938379d1f393adf13e7fdabb3716a51bede23b43eab85' },
   { week: 15, count: 16, expectedHash: '8c67c3c469539773330bc9f0004dc780108d24e287c976b879a5ac901b1031e9' },
+  { week: 16, count: 16, expectedHash: 'a648a56a7160c99a63f236dc2222dcd22ecc39d7222d4ee526e1f8abb43c3fd2' },
 ]) {
   test(`each Week ${week} matchup shows its original four quarter tables without page overflow`, async ({ page }) => {
     const base = '/';
@@ -73,6 +77,17 @@ for (const { week, count, expectedHash } of [
     expect(originals).toHaveLength(count);
     const picker = page.getByLabel('Matchup', { exact: true });
     await expect(picker.locator('option')).toHaveText(originals.map((game) => game.heading));
+    if (week === 16) {
+      const games = [
+        'HOU at PHI', 'GB at CHI', 'BUF at DEN', 'LA at SEA',
+        'TB at ATL', 'CLE at BAL', 'CIN at IND', 'LAC at MIA',
+        'WAS at MIN', 'ARI at NO', 'NE at NYJ', 'CAR at PIT',
+        'TEN at LV', 'SF at KC', 'JAX at DAL', 'NYG at DET',
+      ];
+      const options = await picker.locator('option').allTextContents();
+      expect(options).toEqual(games);
+      expect(new Set(options.flatMap((game) => game.split(' at '))).size).toBe(32);
+    }
     const initial = page.locator('.matchup:visible');
     await expect(initial).toHaveAttribute('id', originals[0].id);
     await picker.focus();
@@ -166,12 +181,13 @@ test('Week 13 uses the forced-colors palette while keeping ranks readable', asyn
 
 test('weekly reports link to the correctly branded homepage', async ({ page }) => {
   const base = '/';
-  for (const week of [15, 14, 13, 11]) {
+  for (const week of [16, 15, 14, 13, 11]) {
     await page.goto(base + archive);
     const title = `2026 NFL Week ${week} Matchups`;
     await page.getByRole('link', { name: title }).click();
     await expect(page).toHaveURL(base + reportUrl(week));
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.getByText(`Quarter-by-Quarter Analysis · Statistics Through Week ${week - 1}`)).toBeVisible();
     await expect(page).toHaveTitle(title + ' | Go Beyond the Score');
     await expect(page.getByRole('link', { name: 'Back to Go Beyond the Score', exact: true })).toHaveAttribute('href', base);
     await expect(page.locator('footer strong')).toHaveText('Go Beyond the Score');
