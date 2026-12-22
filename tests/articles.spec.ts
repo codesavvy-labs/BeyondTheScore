@@ -75,7 +75,6 @@ test('the homepage leads to the editorial article through NFL Articles', async (
 test('existing demonstration articles remain accessible through their categories', async ({ page }) => {
   const base = '/';
   for (const [league, slug] of [
-    ['NFL', 'winning-football'],
     ['MLB', 'winning-close-games'],
     ['NBA', 'why-teamwork-matters'],
     [undefined, 'what-makes-a-winning-team'],

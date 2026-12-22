@@ -9,7 +9,7 @@ const authors = defineCollection({
     byline: z.string().min(1),
     publication: z.string().min(1),
     url: httpsUrl,
-    logo: image(),
+    logo: z.union([z.literal('masthead.png'), image()]),
     alt: z.string().min(1),
   }),
 });
@@ -27,15 +27,18 @@ const articles = defineCollection({
   schema: ({ image }) => z.union([
     z.object({
       ...articleFields,
-      image: image(),
+      image: z.union([z.literal('featured.png'), image()]),
       sport,
       category: z.string().min(1),
       author: reference('authors'),
       published: z.iso.date(),
       updated: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
-      source: httpsUrl,
+      original: z.literal(true).optional(),
+      source: httpsUrl.optional(),
       series: z.string().min(1).optional(),
-    }).strict(),
+    }).strict().refine(data => data.original ? !data.source : !!data.source, {
+      message: 'Supply an HTTPS source for syndicated articles only',
+    }),
     z.object({
       ...articleFields,
       image: z.string().regex(/^[\w-]+\.(png|jpe?g|webp)$/),

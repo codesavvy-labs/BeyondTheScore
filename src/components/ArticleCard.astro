@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { artwork, sitePath } from '../lib/routes';
 
 interface Props {
@@ -9,6 +9,9 @@ interface Props {
 
 const { article, heading: Heading = 'h3' } = Astro.props;
 const { title, summary, image, alt, sport, author } = article.data;
+const editorial = sport === 'nfl' && author ? article.data : undefined;
+const byline = editorial && (await getEntry(editorial.author)).data.byline;
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 
 <li>
@@ -19,6 +22,7 @@ const { title, summary, image, alt, sport, author } = article.data;
     <div>
       <p class="article-sport">{sport?.toUpperCase()}</p>
       <Heading><a href={sitePath('articles', article.id)}>{title}</a></Heading>
+      {editorial && <p>By {byline} · <time datetime={editorial.published}>{dateFormat.format(new Date(editorial.published))}</time></p>}
       <p>{summary}</p>
       {!author && <p class="demo">Demonstration content</p>}
     </div>

@@ -30,6 +30,7 @@ const { title, sport, category, home, search } = Astro.props;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={`${sitePath()}favicon.svg`} type="image/svg+xml" />
     <title>{home ? title : `${title} | Go Beyond the Score`}</title>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>

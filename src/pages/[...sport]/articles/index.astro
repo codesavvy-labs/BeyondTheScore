@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { compareNFLArticles } from '../../../lib/nflArticles';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { sports, type Sport } from '../../../lib/routes';
@@ -22,7 +23,7 @@ export function getStaticPaths() {
 const { sport, title } = Astro.props;
 
 const articles = (await getCollection('articles', ({ data }) => data.sport === sport))
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort(sport === 'nfl' ? compareNFLArticles : (a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout {title} {sport} category="articles">

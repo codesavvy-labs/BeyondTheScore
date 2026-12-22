@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import researchStyles from '../../styles/research.css?inline';
 import { artwork, sitePath, sports } from '../../lib/routes';
 
 export async function getStaticPaths() {
@@ -11,6 +12,7 @@ const { article } = Astro.props as { article: CollectionEntry<'articles'> };
 const { title, summary, image, alt, sport } = article.data;
 const editorial = article.data.author ? article.data : undefined;
 const author = editorial && (await getEntry(editorial.author)).data;
+const research = article.id === 'beyond-the-predictions-2026-week-15';
 const series = editorial?.series;
 const installments = series
   ? (await getCollection('articles')).flatMap(({ id, data }) =>
@@ -27,7 +29,8 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
 ---
 
 <BaseLayout {title} {sport} category="articles">
-  <article class:list={["reading", { "offseason-feature": article.id === "offensive-line-offseason" }]}>
+  <Fragment slot="head">{research && <style is:inline set:html={researchStyles} />}</Fragment>
+  <article class:list={["reading", { research, "offseason-feature": research || article.id === "offensive-line-offseason" }]}>
     {editorial
       ? <p class="article-sport">{league} / {editorial.category}</p>
       : <p class="demo">Demonstration content</p>}
@@ -36,7 +39,9 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
     {editorial && author && (
       <>
         <div class="article-author">
-          <img src={author.logo.src} alt={author.alt} width={author.logo.width} height={author.logo.height} />
+          {typeof author.logo === 'string'
+            ? <img class="publication-logo" src={artwork(author.logo)} alt={author.alt} width="1199" height="214" />
+            : <img src={author.logo.src} alt={author.alt} width={author.logo.width} height={author.logo.height} />}
           <p>By <a href={author.url}>{author.byline}</a><br />
             <a href={author.url}>{author.publication}</a></p>
         </div>
@@ -49,10 +54,10 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'num
       </>
     )}
     {typeof image === 'string'
-      ? <img class="article-hero" src={artwork(image)} alt={alt} />
+      ? <img class:list={["article-hero", { "editorial-image": research }]} src={artwork(image)} alt={alt} />
       : <img class="article-hero editorial-image" src={image.src} alt={alt} width={image.width} height={image.height} />}
     <div class="article-body"><Content /></div>
-    {editorial && author && <p><a href={editorial.source}>Read the original article on {author.publication}</a></p>}
+    {editorial?.source && author && <p><a href={editorial.source}>Read the original article on {author.publication}</a></p>}
     {(previous || next) && (
       <nav aria-label={series + ' series'}>
         {previous && <p><a rel="prev" href={sitePath('articles', previous.id)}>Previous in series — {previous.title}</a></p>}
