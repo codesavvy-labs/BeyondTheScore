@@ -24,12 +24,12 @@ test('NFL cards and original research preserve the approved manuscript', async (
   await page.goto('/nfl/articles/');
   const cards = page.locator('.article-card');
   expect(await cards.locator('h2 a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))))
-    .toEqual([path, '/articles/offensive-line-offseason/', '/articles/infrastructure-first/']);
-  await expect(cards.locator('time')).toHaveText(['December 22, 2026', 'April 27, 2026', 'April 19, 2026']);
-  await expect(cards.locator('p:has(time)')).toContainText(['By Thomas Haley', 'By InfrastructureFirstGM', 'By InfrastructureFirstGM']);
-  await expect(cards.first()).toContainText(summary);
+    .toEqual(['/articles/afc-playoff-race-2026-week-16/', path, '/articles/offensive-line-offseason/', '/articles/infrastructure-first/']);
+  await expect(cards.locator('time')).toHaveText(['December 24, 2026', 'December 22, 2026', 'April 27, 2026', 'April 19, 2026']);
+  await expect(cards.locator('p:has(time)')).toContainText(['By Thomas Haley', 'By Thomas Haley', 'By InfrastructureFirstGM', 'By InfrastructureFirstGM']);
+  await expect(cards.nth(1)).toContainText(summary);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await cards.first().getByRole('link', { name: title }).click();
+  await cards.nth(1).getByRole('link', { name: title }).click();
   await expect(page).toHaveURL(path);
   const article = page.locator('article');
   await expect(article.locator('h1')).toHaveText(title);

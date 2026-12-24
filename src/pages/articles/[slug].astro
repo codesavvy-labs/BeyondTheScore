@@ -12,7 +12,8 @@ const { article } = Astro.props as { article: CollectionEntry<'articles'> };
 const { title, summary, image, alt, sport } = article.data;
 const editorial = article.data.author ? article.data : undefined;
 const author = editorial && (await getEntry(editorial.author)).data;
-const research = article.id === 'beyond-the-predictions-2026-week-15';
+const research = editorial?.original === true;
+const playoff = article.id === 'afc-playoff-race-2026-week-16';
 const series = editorial?.series;
 const installments = series
   ? (await getCollection('articles')).flatMap(({ id, data }) =>
@@ -28,8 +29,21 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZon
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<BaseLayout {title} {sport} category="articles">
-  <Fragment slot="head">{research && <style is:inline set:html={researchStyles} />}</Fragment>
+<BaseLayout {title} {sport} category="articles" description={playoff ? summary : undefined}>
+  <Fragment slot="head">
+    {research && <style is:inline set:html={researchStyles} />}
+    {playoff && typeof image === 'string' && (
+      <>
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={summary} />
+        <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+        <meta property="og:image" content={new URL(artwork(image), Astro.site)} />
+        <meta property="og:image:alt" content={alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+  </Fragment>
   <article class:list={["reading", { research, "offseason-feature": research || article.id === "offensive-line-offseason" }]}>
     {editorial
       ? <p class="article-sport">{league} / {editorial.category}</p>

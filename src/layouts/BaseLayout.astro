@@ -12,6 +12,7 @@ import { sitePath, type Category, type Sport } from '../lib/routes';
 
 interface Props {
   title: string;
+  description?: string;
   sport?: Sport;
   category?: Category;
   home?: boolean;
@@ -26,7 +27,7 @@ const { title, sport, category, home, search } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="All the sports you love. Just the information you want." />
+    <meta name="description" content={Astro.props.description ?? "All the sports you love. Just the information you want."} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href={`${sitePath()}favicon.svg`} type="image/svg+xml" />
     <title>{home ? title : `${title} | Go Beyond the Score`}</title>
